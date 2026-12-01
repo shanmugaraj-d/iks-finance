@@ -2,6 +2,7 @@ services:
   - type: web
     name: iks-finance
     runtime: docker
+    region: singapore
     plan: starter
     healthCheckPath: /healthz
     disk:
@@ -15,10 +16,10 @@ services:
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:
-          name: trail-finance-db
+          name: iks-finance-db
           property: connectionString
 databases:
-  - name: trail-finance-db
+  - name: iks-finance-db
+    region: singapore
     plan: basic-256mb
     ipAllowList: []
-
