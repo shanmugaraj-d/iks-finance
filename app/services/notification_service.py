@@ -80,7 +80,7 @@ def _build_due_message(
     due: DuePayment, client: Client, account: CustomAccount, partner: Partner | None
 ) -> str:
     total = (due.due_amount or 0) + (due.roi or 0)
-    return f"Dear {client.name}, your due for account {account.code} is pending. Amount: Rs.{total}. Due date: {due.due_date}. Please contact {(partner.name if partner else 'Trail Finance')} for payment."
+    return f"Dear {client.name}, your due for account {account.code} is pending. Amount: Rs.{total}. Due date: {due.due_date}. Please contact {(partner.name if partner else 'IKS Finance')} for payment."
 
 
 def _upsert_due_notification(

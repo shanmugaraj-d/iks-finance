@@ -1,6 +1,6 @@
-# Trail Finance
+# IKS Finance
 
-Trail Finance is a same-origin FastAPI and React web app for administrators, partners and clients. The package includes editable backend and frontend code, a prebuilt interface, a Dockerfile and a Render Blueprint for a web service, PostgreSQL and persistent KYC file storage.
+IKS Finance is a same-origin FastAPI and React web app for administrators, partners and clients. The package includes editable backend and frontend code, a prebuilt interface, a Dockerfile and a Render Blueprint for a web service, PostgreSQL and persistent KYC file storage.
 
 ## Run locally on Windows
 

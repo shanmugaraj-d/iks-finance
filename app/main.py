@@ -46,14 +46,14 @@ async def lifespan(app):
 
 
 app = FastAPI(
-    title="Trail Finance",
+    title="IKS Finance",
     lifespan=lifespan,
     docs_url=None if PRODUCTION else "/docs",
     redoc_url=None,
     openapi_url=None if PRODUCTION else "/openapi.json",
 )
 api = FastAPI(
-    title="Trail Finance API",
+    title="IKS Finance API",
     docs_url=None if PRODUCTION else "/docs",
     redoc_url=None,
     openapi_url=None if PRODUCTION else "/openapi.json",

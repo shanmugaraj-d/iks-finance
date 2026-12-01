@@ -21,12 +21,12 @@ export default function Login() {
     } catch (e) {setError(e.message);} finally {setBusy(false);}
   }
   return <main className="login-shell">
-    <section className="login-brand"><div className="brand-lockup"><Layers3 aria-hidden="true" size={32}/>Trail Finance</div>
+    <section className="login-brand"><div className="brand-lockup"><Layers3 aria-hidden="true" size={32}/>IKS Finance</div>
       <div className="ledger-art" aria-hidden="true"><div className="ledger-disc"/><div className="ledger-bars">{Array.from({length:17},(_,i)=><i key={i} style={{height:(24+i*3.8+12*Math.sin(i*.55))+"%"}}/>)}</div></div>
       <div className="brand-caption">Account management</div>
     </section>
     <section className="login-panel"><div className="login-form-wrap"><h1>Sign in</h1>
-      <p>Access your Trail Finance workspace.</p>
+      <p>Access your IKS Finance workspace.</p>
       <form onSubmit={submit}><label htmlFor="username">Email or mobile number</label><input id="username" name="username" autoComplete="username" required/>
       <label htmlFor="password">Password</label><div className="password-wrap"><input name="password" id="password" type={show?"text":"password"} autoComplete="current-password" required/>
       <button type="button" aria-label={show?"Hide password":"Show password"} aria-pressed={show} onClick={()=>setShow(!show)}>{show?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>

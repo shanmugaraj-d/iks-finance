@@ -46,7 +46,7 @@ function ComponentU(e) {
   return (
     <aside className="hidden min-h-screen w-[240px] shrink-0 border-r border-gray-800 bg-gray-950 text-white md:block">
       <div className="border-b border-gray-800 px-5 py-5">
-        <h2 className="text-lg font-semibold">{"Trail Finance"}</h2>
+        <h2 className="text-lg font-semibold">{"IKS Finance"}</h2>
         <p className="mt-1 text-xs uppercase tracking-wide text-gray-400">
           {t || "User"}
         </p>
@@ -249,7 +249,7 @@ function ComponentF(e) {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold">{"Trail Finance"}</h1>
+          <h1 className="text-lg font-semibold">{"IKS Finance"}</h1>
           <span className="text-gray-300">{"|"}</span>
           <span className="text-sm font-medium text-gray-600">
             {"Forbidden"}
