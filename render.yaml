@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: iks.finance
+    name: iks-finance
     runtime: docker
     plan: starter
     healthCheckPath: /healthz
