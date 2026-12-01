@@ -1,0 +1,9 @@
+.env
+var/
+*.db
+__pycache__/
+.venv/
+node_modules/
+.next/
+frontend/out/
+
