@@ -47,7 +47,8 @@ function CreatePartner() {
       <Fragment>
         <WorkspaceHeader title="Create Partner" />
         {l && "ADMIN" === t ? (
-          <div className="max-w-xl mx-auto mt-6 bg-white border border-gray-200 rounded-xl p-6">
+          <div className="px-3 md:px-4">
+            <div className="ik-card-pad max-w-xl mx-auto mt-6 bg-white border border-gray-200 rounded-xl p-6">
             <h2 className="text-lg font-semibold mb-4">{"Partner Details"}</h2>
             {p && <p className="mb-3 text-sm text-green-700">{p}</p>}
             {x && <p className="mb-3 text-sm text-red-600">{x}</p>}
@@ -128,12 +129,13 @@ function CreatePartner() {
                 <button
                   type="submit"
                   disabled={m}
-                  className="px-4 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70"
+                  className="ik-btn-full-mobile px-4 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70"
                 >
                   {m ? "Creating..." : "Create Partner"}
                 </button>
               </div>
             </form>
+            </div>
           </div>
         ) : null}
       </Fragment>

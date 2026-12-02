@@ -67,10 +67,11 @@ function ComponentL(e) {
     (y(e ? e[o] : "All"), m(!1), null == c || c(e));
   };
   return (
-    <div ref={g} className={"relative inline-block ".concat(d)}>
+    <div ref={g} className={"ik-partner-select relative inline-block ".concat(d)}>
       <button
+        type="button"
         onClick={() => m(!x)}
-        className="w-full rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition px-4 py-2 flex items-center justify-between shadow"
+        className="ik-touch-btn w-full rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition px-4 py-2 flex items-center justify-between shadow"
       >
         <div className="flex items-center gap-2">
           {ComponentN && <ComponentN className="h-5 w-5" />}
@@ -170,13 +171,28 @@ function c(e) {
         );
       }),
     );
+  const formatInr = (val) => {
+    if (val == null || val === "") return "₹0";
+    const num = parseFloat(String(val).replace(/[₹,]/g, ""));
+    return isNaN(num) ? "₹0" : "₹" + num.toLocaleString("en-IN");
+  };
+  const statusCol = n.find((col) => col.type === "status");
+  const titleCol =
+    n.find((col) =>
+      ["name", "client_name", "client", "account_code"].includes(col.key),
+    ) || n[0];
+  const detailCols = n.filter(
+    (col) => col !== titleCol && col !== statusCol && col.key !== "sno",
+  );
+  const filterableCols = n.filter((col) => col.filter);
+
   return (
     <section className="bg-white border border-slate-300 shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-300 bg-slate-50">
+      <div className="ik-toolbar flex items-center justify-between px-6 py-4 border-b border-slate-300 bg-slate-50">
         <h2 className="text-sm font-semibold text-slate-800 tracking-wide">
           {t}
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="ik-toolbar-actions flex items-center gap-2">
           {d && (
             <ComponentL
               label="Partner"
@@ -188,18 +204,150 @@ function c(e) {
             />
           )}
           <DateRangePicker />
-          <button className="px-3 py-1.5 text-xs border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="ik-touch-btn px-3 py-1.5 text-xs border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+          >
             {"Print"}
           </button>
           <button
+            type="button"
             onClick={() => y((e) => !e)}
-            className="px-3 py-1.5 text-xs border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
+            className="ik-touch-btn px-3 py-1.5 text-xs border border-slate-300 text-slate-700 hover:bg-slate-100 transition"
           >
             {h ? "Hide Filters" : "Filters"}
           </button>
         </div>
       </div>
-      <div className="overflow-x-auto">
+
+      {h && filterableCols.length > 0 && (
+        <div className="ik-mobile-only border-b border-gray-200 bg-gray-50 p-3">
+          <div className="grid grid-cols-1 gap-2">
+            {filterableCols.map((col) => (
+              <div key={col.key}>
+                <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                  {col.label}
+                </label>
+                {col.filter === "text" ? (
+                  <input
+                    type="text"
+                    value={x[col.key] || ""}
+                    onChange={(ev) =>
+                      m((prev) => ({ ...prev, [col.key]: ev.target.value }))
+                    }
+                    placeholder={"Search " + col.label}
+                    className="w-full text-sm px-3 py-2 border border-gray-300 bg-white rounded focus:outline-none"
+                  />
+                ) : (
+                  <select
+                    value={x[col.key] || ""}
+                    onChange={(ev) =>
+                      m((prev) => ({ ...prev, [col.key]: ev.target.value }))
+                    }
+                    className="w-full text-sm px-3 py-2 border border-gray-300 bg-white rounded focus:outline-none"
+                  >
+                    <option value="">{"All"}</option>
+                    {(col.options || []).map((opt) => (
+                      <option value={opt} key={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="ik-mobile-only bg-gray-50">
+        {f.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-gray-500 bg-white">
+            {"No records found"}
+          </p>
+        ) : (
+          <div className="ik-mobile-cards">
+            {f.map((row, idx) => {
+              const titleVal = titleCol ? row[titleCol.key] : "";
+              const statusVal = statusCol ? row[statusCol.key] : null;
+              return (
+                <div
+                  key={row.account_code || row.id || idx}
+                  onClick={() => c && c(row)}
+                  className={
+                    "ik-mobile-card " + (c ? "is-clickable" : "")
+                  }
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 break-words">
+                        {titleVal != null && titleVal !== "" ? titleVal : "—"}
+                      </p>
+                      {row.client_code && titleCol?.key !== "client_code" && (
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {row.client_code}
+                        </p>
+                      )}
+                    </div>
+                    {statusCol && (
+                      <span
+                        className={
+                          "px-2 py-1 text-xs font-semibold rounded shrink-0 capitalize " +
+                          (String(statusVal || "").toLowerCase() === "active" ||
+                          String(statusVal || "").toLowerCase() === "paid"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700")
+                        }
+                      >
+                        {statusVal || "—"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="ik-kv-grid">
+                    {detailCols.map((col) => {
+                      const val = row[col.key];
+                      const keyLow = col.key.toLowerCase();
+                      const isAmt = keyLow.includes("amount");
+                      const isBal =
+                        keyLow.includes("balance") ||
+                        (keyLow.includes("due") && !keyLow.includes("date"));
+                      return (
+                        <div key={col.key} className="min-w-0">
+                          <p className="ik-kv-label">{col.label}</p>
+                          <p
+                            className={
+                              "ik-kv-value " +
+                              (isAmt
+                                ? "text-green-700"
+                                : isBal
+                                  ? "text-red-700"
+                                  : "")
+                            }
+                          >
+                            {isAmt || isBal
+                              ? formatInr(val)
+                              : val != null && val !== ""
+                                ? val
+                                : "—"}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {c && (
+                    <p className="mt-2.5 text-xs font-medium text-teal-700 text-right">
+                      {"View details →"}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="ik-desktop-only overflow-x-auto">
         {(function (e, t, n, s, r, l, o) {
           let i = (e) => {
             if (null == e || "" === e) return "₹0";

@@ -236,6 +236,7 @@ function ComponentG(e) {
         </ResponsiveContainer>
       </div>
       <div
+        className="ik-balance-legend"
         style={{
           display: "flex",
           gap: 20,
@@ -724,12 +725,14 @@ function Dashboard() {
               className="bg-orange-50 border-orange-200"
               icon={<Wallet size={18} className="text-orange-600" />}
             />
-            <Y
-              title="Borrowed Amount"
-              value={D.borrowed_amount_today}
-              className="bg-red-50 border-red-200"
-              icon={<Landmark size={18} className="text-red-600" />}
-            />
+            <div className="ik-metric-span-mobile">
+              <Y
+                title="Borrowed Amount"
+                value={D.borrowed_amount_today}
+                className="bg-red-50 border-red-200"
+                icon={<Landmark size={18} className="text-red-600" />}
+              />
+            </div>
           </section>
           {u && <p className="mb-3 text-sm text-red-600">{u}</p>}
           {d ? (

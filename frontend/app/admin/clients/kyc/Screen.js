@@ -183,7 +183,7 @@ function ComponentU() {
   return (
     <div>
       <WorkspaceHeader title="Client KYC" />
-      <div className="mx-auto mt-6 max-w-6xl px-4">
+      <div className="ik-page-pad mx-auto mt-6 max-w-6xl px-4 pb-8">
         {u ? (
           <p className="rounded border border-gray-200 bg-white p-4 text-sm text-gray-600">
             {"Loading KYC..."}
@@ -205,21 +205,23 @@ function ComponentU() {
                   {v}
                 </p>
               )}
-              <section className="rounded-lg border border-gray-200 bg-white p-5">
-                <div className="flex flex-col gap-5 md:flex-row md:items-center">
-                  <ComponentF src={t.photo_data_url} name={t.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-gray-500">
-                      {t.client_code || t.client_id}
-                    </p>
-                    <h1 className="text-2xl font-semibold text-gray-950">
-                      {t.name}
-                    </h1>
-                    <p className="mt-1 text-sm text-gray-600">
-                      {t.phone || "-"}
-                      {" \xb7 "}
-                      {t.partner_name || "No partner"}
-                    </p>
+              <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-5">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <ComponentF src={t.photo_data_url} name={t.name} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-gray-500">
+                        {t.client_code || t.client_id}
+                      </p>
+                      <h1 className="text-xl md:text-2xl font-semibold text-gray-950 break-words">
+                        {t.name}
+                      </h1>
+                      <p className="mt-1 text-sm text-gray-600 break-words">
+                        {t.phone || "-"}
+                        {" · "}
+                        {t.partner_name || "No partner"}
+                      </p>
+                    </div>
                   </div>
                   <ComponentG status={t.kyc_status} />
                 </div>
@@ -365,14 +367,14 @@ function ComponentU() {
                   <button
                     type="button"
                     onClick={() => A("Verified")}
-                    className="px-4 py-2 text-sm bg-green-700 text-white"
+                    className="ik-btn-full-mobile px-4 py-2 text-sm bg-green-700 text-white rounded"
                   >
                     {"Approve KYC"}
                   </button>
                   <button
                     type="button"
                     onClick={() => A("Rejected")}
-                    className="px-4 py-2 text-sm bg-red-700 text-white"
+                    className="ik-btn-full-mobile px-4 py-2 text-sm bg-red-700 text-white rounded"
                   >
                     {"Reject KYC"}
                   </button>
@@ -391,14 +393,14 @@ function ComponentU() {
                           remarks: e,
                         }));
                     }}
-                    className="px-4 py-2 text-sm border border-amber-500 text-amber-700"
+                    className="ik-btn-full-mobile px-4 py-2 text-sm border border-amber-500 text-amber-700 rounded"
                   >
                     {"Request More Documents"}
                   </button>
                   <button
                     type="button"
                     onClick={() => A()}
-                    className="px-4 py-2 text-sm bg-gray-900 text-white"
+                    className="ik-btn-full-mobile px-4 py-2 text-sm bg-gray-900 text-white rounded"
                   >
                     {"Save Status"}
                   </button>
@@ -441,33 +443,33 @@ function ComponentX(e) {
         ) : (
           r.map((e) => (
             <div
-              className="flex flex-col md:flex-row md:items-center justify-between gap-2 border border-gray-200 px-3 py-2 text-sm"
+              className="flex flex-col md:flex-row md:items-center justify-between gap-2 border border-gray-200 px-3 py-2.5 text-sm rounded"
               key={e.id}
             >
-              <span>
+              <span className="min-w-0 break-words">
                 {e.document_name}
                 {" - "}
                 {e.document_type}
                 {" - "}
                 {e.file_name}
               </span>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2 shrink-0">
                 <a
                   href={assetUrl(e.data_url)}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-blue-600"
+                  className="ik-touch-btn px-2.5 py-1 border border-gray-200 rounded text-blue-600"
                 >
                   {"View"}
                 </a>
                 <a
                   href={assetUrl(e.data_url)}
                   download={e.file_name}
-                  className="text-blue-600"
+                  className="ik-touch-btn px-2.5 py-1 border border-gray-200 rounded text-blue-600"
                 >
                   {"Download"}
                 </a>
-                <label className="text-blue-600 cursor-pointer">
+                <label className="ik-touch-btn px-2.5 py-1 border border-gray-200 rounded text-blue-600 cursor-pointer">
                   {"Replace"}
                   <input
                     type="file"
@@ -488,7 +490,7 @@ function ComponentX(e) {
                 <button
                   type="button"
                   onClick={() => s(e.id)}
-                  className="text-red-600"
+                  className="ik-touch-btn px-2.5 py-1 border border-red-200 rounded text-red-600"
                 >
                   {"Delete"}
                 </button>

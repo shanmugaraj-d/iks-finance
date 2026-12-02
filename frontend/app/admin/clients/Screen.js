@@ -208,7 +208,7 @@ function ClientDirectory() {
   return (
     <div>
       <WorkspaceHeader title="Clients" />
-      <div className="max-w-[99%] mx-auto mt-2 p-0">
+      <div className="ik-page-pad max-w-[99%] mx-auto mt-2 p-0">
         {_ && <p className="mb-3 text-sm text-red-600">{_}</p>}
         {p ? (
           <div className="flex flex-col items-center justify-center py-6">

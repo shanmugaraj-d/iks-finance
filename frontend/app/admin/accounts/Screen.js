@@ -48,7 +48,8 @@ function Accounts() {
   return (
     <Fragment>
       <WorkspaceHeader title="Accounts" />
-      <div className="max-w-xl mx-auto mt-6 bg-white border border-gray-200 rounded-xl p-6">
+      <div className="px-3 md:px-4 pb-8">
+        <div className="ik-card-pad max-w-xl mx-auto mt-6 bg-white border border-gray-200 rounded-xl p-6">
         <h2 className="text-lg font-semibold mb-4">{"Create Account"}</h2>
         {c && <p className="mb-3 text-sm text-green-700">{c}</p>}
         {u && <p className="mb-3 text-sm text-red-600">{u}</p>}
@@ -175,12 +176,13 @@ function Accounts() {
             <button
               type="submit"
               disabled={n}
-              className="px-4 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70"
+              className="ik-btn-full-mobile px-4 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70"
             >
               {n ? "Creating..." : "Create Account"}
             </button>
           </div>
         </form>
+        </div>
       </div>
     </Fragment>
   );

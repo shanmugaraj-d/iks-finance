@@ -106,7 +106,7 @@ function ApplicationRequests() {
     (
       <div className="min-h-screen bg-gray-50 text-gray-900">
         <WorkspaceHeader title="New Requests" />
-        <main className="mx-auto max-w-7xl px-4 py-6">
+        <main className="ik-page-pad mx-auto max-w-7xl px-4 py-6">
           {x && (
             <p className="mb-3 rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">
               {x}

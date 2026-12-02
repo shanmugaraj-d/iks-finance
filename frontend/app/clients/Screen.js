@@ -248,8 +248,8 @@ function ClientDashboard() {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <WorkspaceHeader title="Client Dashboard" />
       {U && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
+        <div className="ik-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="ik-modal-card w-full max-w-md rounded-lg bg-white p-5 shadow-xl">
             <p className="text-sm font-semibold text-red-700">
               {"Due Reminder"}
             </p>
@@ -257,17 +257,17 @@ function ClientDashboard() {
               {U.title}
             </h2>
             <p className="mt-2 text-sm leading-6 text-gray-700">{U.message}</p>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
               <a
                 href="/clients/transactions"
-                className="rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+                className="ik-touch-btn rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
               >
                 {"View History"}
               </a>
               <button
                 type="button"
                 onClick={G}
-                className="rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                className="ik-touch-btn rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
               >
                 {"OK"}
               </button>
@@ -275,7 +275,7 @@ function ClientDashboard() {
           </div>
         </div>
       )}
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="ik-page-pad mx-auto max-w-6xl px-4 py-6">
         {S ? (
           <ComponentG>{"Loading client dashboard..."}</ComponentG>
         ) : R && !w ? (
@@ -284,33 +284,33 @@ function ClientDashboard() {
           <div className="space-y-5">
             {q && <ComponentG tone="success">{q}</ComponentG>}
             {R && <ComponentG tone="error">{R}</ComponentG>}
-            <section className="rounded-lg border border-gray-200 bg-white p-5">
+            <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                <div className="flex items-center gap-4 min-w-0">
                   <ComponentP
                     src={null == C ? void 0 : C.photo_data_url}
                     name={w.client.client_name}
                   />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm text-gray-500">
                       {w.client.client_code}
                     </p>
-                    <h1 className="text-2xl font-semibold text-gray-950">
+                    <h1 className="text-xl md:text-2xl font-semibold text-gray-950 break-words">
                       {w.client.client_name}
                     </h1>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="mt-1 text-sm text-gray-600 break-words">
                       {w.client.phone || "-"}
-                      {" \xb7 Partner: "}
+                      {" · Partner: "}
                       {w.client.partner_name || "-"}
                     </p>
                   </div>
                 </div>
-                <span className="w-fit rounded border border-green-200 bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
+                <span className="w-fit rounded border border-green-200 bg-green-50 px-3 py-1 text-sm font-medium text-green-700 shrink-0">
                   {w.client.is_active ? "Active" : "Inactive"}
                 </span>
               </div>
             </section>
-            <section className="rounded-lg border border-gray-200 bg-white p-4">
+            <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-semibold">{"Accounts"}</h2>
                 {"account" === T && (
@@ -322,7 +322,7 @@ function ClientDashboard() {
                   <button
                     type="button"
                     onClick={() => W(e.account_id)}
-                    className={"rounded border px-3 py-2 text-sm ".concat(
+                    className={"ik-touch-btn rounded border px-3.5 py-2 text-sm ".concat(
                       e.account_id === (null == H ? void 0 : H.account_id)
                         ? "border-gray-900 bg-gray-900 text-white"
                         : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50",
@@ -335,7 +335,7 @@ function ClientDashboard() {
               </div>
             </section>
             {H && (
-              <section className="grid grid-cols-1 gap-4 md:grid-cols-5">
+              <section className="ik-client-grid grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-5">
                 <ComponentX
                   label="Selected Account"
                   value={H.account_code}
@@ -348,20 +348,22 @@ function ClientDashboard() {
                   value={"".concat(H.payment_percent || 0, "%")}
                   subValue={H.status}
                 />
-                <CreditScore
-                  score={
-                    null === (e = w.cibil) || void 0 === e ? void 0 : e.score
-                  }
-                  status={
-                    null === (t = w.cibil) || void 0 === t ? void 0 : t.status
-                  }
-                  reason={
-                    null === (s = w.cibil) || void 0 === s ? void 0 : s.reason
-                  }
-                />
+                <div className="ik-client-grid-span">
+                  <CreditScore
+                    score={
+                      null === (e = w.cibil) || void 0 === e ? void 0 : e.score
+                    }
+                    status={
+                      null === (t = w.cibil) || void 0 === t ? void 0 : t.status
+                    }
+                    reason={
+                      null === (s = w.cibil) || void 0 === s ? void 0 : s.reason
+                    }
+                  />
+                </div>
               </section>
             )}
-            <section className="rounded-lg border border-gray-200 bg-white p-5">
+            <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-5">
               <div className="mb-4">
                 <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                   <h2 className="text-base font-semibold">
@@ -432,7 +434,7 @@ function ClientDashboard() {
                   <button
                     type="submit"
                     disabled={"application-request" === T}
-                    className="w-full rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                    className="ik-btn-full-mobile w-full rounded bg-gray-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
                   >
                     {"application-request" === T
                       ? "Submitting..."
@@ -441,7 +443,7 @@ function ClientDashboard() {
                 </div>
               </form>
             </section>
-            <section className="rounded-lg border border-gray-200 bg-white p-5">
+            <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-semibold">
@@ -477,11 +479,74 @@ function ClientDashboard() {
                 />
               </div>
             </section>
-            <section className="rounded-lg border border-gray-200 bg-white">
-              <div className="border-b border-gray-200 px-5 py-4">
+            <section className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+              <div className="ik-card-pad border-b border-gray-200 px-5 py-4">
                 <h2 className="text-base font-semibold">{"Due Payments"}</h2>
               </div>
-              <div className="overflow-x-auto">
+              <div className="ik-mobile-only bg-gray-50">
+                {J.length ? (
+                  <div className="ik-mobile-cards">
+                    {J.map((e) => {
+                      const isPaid = "paid" === (e.status || "").toLowerCase();
+                      return (
+                        <div className="ik-mobile-card" key={e.due_id}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-sm font-semibold text-gray-950">
+                                {u(e.due_date)}
+                              </p>
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                {e.account_code}
+                              </p>
+                            </div>
+                            <span
+                              className={
+                                "rounded border px-2 py-1 text-xs font-medium capitalize " +
+                                (isPaid
+                                  ? "border-green-200 bg-green-50 text-green-700"
+                                  : "border-amber-200 bg-amber-50 text-amber-700")
+                              }
+                            >
+                              {e.status || "-"}
+                            </span>
+                          </div>
+                          <div className="ik-kv-grid">
+                            <div>
+                              <p className="ik-kv-label">{"Amount"}</p>
+                              <p className="ik-kv-value">{d(e.due_amount)}</p>
+                            </div>
+                            <div>
+                              <p className="ik-kv-label">{"ROI"}</p>
+                              <p className="ik-kv-value">{d(e.roi)}</p>
+                            </div>
+                            <div>
+                              <p className="ik-kv-label">{"Paid"}</p>
+                              <p className="ik-kv-value">{d(e.paid_amount)}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isPaid || !!T}
+                            onClick={() => V(e)}
+                            className="mt-3 w-full rounded bg-gray-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {T === "pay-".concat(e.due_id)
+                              ? "Paying..."
+                              : isPaid
+                                ? "Paid"
+                                : "Pay Due"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="px-4 py-6 text-center text-sm text-gray-500 bg-white">
+                    {"No dues found for this account."}
+                  </p>
+                )}
+              </div>
+              <div className="ik-desktop-only overflow-x-auto">
                 <table className="w-full min-w-[860px] text-left text-sm">
                   <thead className="bg-gray-100 text-xs uppercase text-gray-600">
                     <tr>
@@ -541,8 +606,8 @@ function ClientDashboard() {
                 </table>
               </div>
             </section>
-            <section className="rounded-lg border border-gray-200 bg-white p-5">
-              <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <section className="ik-card-pad rounded-lg border border-gray-200 bg-white p-5">
+              <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h2 className="text-base font-semibold">
                     {"KYC & Security Documents"}
@@ -555,7 +620,7 @@ function ClientDashboard() {
                 <div className="flex flex-wrap gap-2">
                   <a
                     href="/clients/kyc"
-                    className="w-fit rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+                    className="ik-touch-btn w-fit rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
                   >
                     {"View KYC Log"}
                   </a>
@@ -570,7 +635,7 @@ function ClientDashboard() {
                           : m.length)
                     }
                     onClick={B}
-                    className="w-fit rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ik-touch-btn w-fit rounded bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {"submit-kyc" === T ? "Submitting..." : "Submit KYC"}
                   </button>
@@ -635,7 +700,7 @@ function ClientDashboard() {
                     type="button"
                     disabled={"upload" === T}
                     onClick={Y}
-                    className="w-full rounded border border-gray-900 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
+                    className="ik-btn-full-mobile w-full rounded border border-gray-900 px-3 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-50"
                   >
                     {"upload" === T ? "Uploading..." : "Upload"}
                   </button>
@@ -711,9 +776,11 @@ function ComponentH(e) {
               className="flex flex-col gap-2 px-3 py-3 text-sm md:flex-row md:items-center md:justify-between"
               key={e.id}
             >
-              <div>
-                <p className="font-medium text-gray-950">{e.document_name}</p>
-                <p className="text-gray-500">
+              <div className="min-w-0">
+                <p className="font-medium text-gray-950 break-words">
+                  {e.document_name}
+                </p>
+                <p className="text-gray-500 break-words">
                   {e.document_type}
                   {" - "}
                   {e.file_name}
@@ -723,7 +790,7 @@ function ComponentH(e) {
                 href={assetUrl(e.data_url)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-medium text-blue-700 hover:underline"
+                className="ik-touch-btn w-fit rounded border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 shrink-0"
               >
                 {"View"}
               </a>
@@ -744,10 +811,10 @@ function ComponentP(e) {
     <img
       src={assetUrl(t)}
       alt={s || "Client"}
-      className="h-24 w-24 rounded border border-gray-200 object-cover"
+      className="h-20 w-20 md:h-24 md:w-24 rounded border border-gray-200 object-cover shrink-0"
     />
   ) : (
-    <div className="flex h-24 w-24 items-center justify-center rounded border border-gray-200 bg-gray-100 text-2xl font-semibold text-gray-500">
+    <div className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded border border-gray-200 bg-gray-100 text-2xl font-semibold text-gray-500 shrink-0">
       {(s || "C").slice(0, 1).toUpperCase()}
     </div>
   );

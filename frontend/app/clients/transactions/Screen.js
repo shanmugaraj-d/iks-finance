@@ -75,7 +75,7 @@ function TransactionHistory() {
     (
       <div className="min-h-screen bg-gray-50 text-gray-900">
         <WorkspaceHeader title="Transaction History" />
-        <main className="mx-auto max-w-6xl px-4 py-6">
+        <main className="ik-page-pad mx-auto max-w-6xl px-4 py-6">
           <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-gray-950">
@@ -102,7 +102,76 @@ function TransactionHistory() {
           </div>
           {f && <ComponentL tone="error">{f}</ComponentL>}
           <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <div className="overflow-x-auto">
+            <div className="ik-mobile-only bg-gray-50">
+              {x ? (
+                <p className="px-4 py-6 text-center text-sm text-gray-500 bg-white">
+                  {"Loading transactions..."}
+                </p>
+              ) : h.length ? (
+                <div className="ik-mobile-cards">
+                  {h.map((e) => (
+                    <div className="ik-mobile-card" key={e.transaction_id}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-gray-950">
+                            {e.event_type || e.type || "Transaction"}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {e.created_at
+                              ? new Date(e.created_at).toLocaleString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : "-"}
+                          </p>
+                        </div>
+                        <span className="rounded border border-gray-200 bg-gray-50 px-2 py-1 text-xs capitalize shrink-0">
+                          {e.status || "completed"}
+                        </span>
+                      </div>
+                      <div className="ik-kv-grid">
+                        <div>
+                          <p className="ik-kv-label">{"Account"}</p>
+                          <p className="ik-kv-value">{e.account_code || "-"}</p>
+                        </div>
+                        <div>
+                          <p className="ik-kv-label">{"Category"}</p>
+                          <p className="ik-kv-value capitalize">
+                            {e.category || "-"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="ik-kv-label">{"Amount"}</p>
+                          <p className="ik-kv-value">{c(e.amount)}</p>
+                        </div>
+                        <div>
+                          <p className="ik-kv-label">{"ROI"}</p>
+                          <p className="ik-kv-value">{c(e.roi)}</p>
+                        </div>
+                        <div>
+                          <p className="ik-kv-label">{"Total"}</p>
+                          <p className="ik-kv-value text-green-700">
+                            {c(e.total_amount)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="ik-kv-label">{"Payment"}</p>
+                          <p className="ik-kv-value">{e.payment_type || "-"}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="px-4 py-6 text-center text-sm text-gray-500 bg-white">
+                  {"No transactions found."}
+                </p>
+              )}
+            </div>
+            <div className="ik-desktop-only overflow-x-auto">
               <table className="w-full min-w-[940px] text-left text-sm">
                 <thead className="bg-gray-100 text-xs uppercase text-gray-600">
                   <tr>
@@ -183,7 +252,7 @@ function TransactionHistory() {
           <div className="mt-4 flex justify-end">
             <a
               href="/clients"
-              className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="ik-btn-full-mobile rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 inline-flex items-center"
             >
               {"Back to Dashboard"}
             </a>

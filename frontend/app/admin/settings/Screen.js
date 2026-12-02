@@ -117,7 +117,7 @@ function Settings() {
   return (
     <div className="min-h-screen bg-gray-100">
       <WorkspaceHeader title="Settings" />
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="ik-page-pad max-w-7xl mx-auto px-6 py-6">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-gray-800">
             {"Profile & Password"}
@@ -135,19 +135,21 @@ function Settings() {
               </div>
             )}
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between border-b pb-2">
-                <span className="text-gray-500">{"Name"}</span>
-                <span className="font-medium text-gray-900">{s.name}</span>
+              <div className="flex justify-between gap-3 border-b pb-2">
+                <span className="text-gray-500 shrink-0">{"Name"}</span>
+                <span className="font-medium text-gray-900 text-right break-words">
+                  {s.name}
+                </span>
               </div>
-              <div className="flex justify-between border-b pb-2">
-                <span className="text-gray-500">{"Username"}</span>
-                <span className="font-medium text-gray-900">
+              <div className="flex justify-between gap-3 border-b pb-2">
+                <span className="text-gray-500 shrink-0">{"Username"}</span>
+                <span className="font-medium text-gray-900 text-right break-all">
                   {s.username || "-"}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">{"Role"}</span>
-                <span className="font-medium text-gray-900">
+              <div className="flex justify-between gap-3">
+                <span className="text-gray-500 shrink-0">{"Role"}</span>
+                <span className="font-medium text-gray-900 text-right">
                   {s.role || "-"}
                 </span>
               </div>

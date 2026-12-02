@@ -14,28 +14,28 @@ function CreateAccount() {
     (
       <Fragment>
         <WorkspaceHeader title="Create Clients" />
-        <div className="p-6 space-y-3">
+        <div className="ik-page-pad p-6 space-y-3">
           <p className="text-sm text-gray-700">
             {"Choose what you want to create:"}
           </p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/createAccounts/client"
-              className="px-4 py-2 bg-gray-900 text-white rounded"
+              className="ik-btn-full-mobile inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded"
             >
               {"Create Client"}
             </Link>
             {"ADMIN" === e && (
               <Link
                 href="/admin/createAccounts/partner"
-                className="px-4 py-2 bg-gray-900 text-white rounded"
+                className="ik-btn-full-mobile inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded"
               >
                 {"Create Partner"}
               </Link>
             )}
             <Link
               href="/admin/accounts"
-              className="px-4 py-2 bg-gray-900 text-white rounded"
+              className="ik-btn-full-mobile inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded"
             >
               {"Create Account"}
             </Link>

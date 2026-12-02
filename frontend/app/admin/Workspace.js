@@ -8,7 +8,7 @@ import { apiGet } from "../../components/api";
 import { clearAccessToken } from "../../components/api";
 import { DateRangeProvider } from "../../components/DateRangeContext";
 import { default as Link } from "next/link";
-import { createLucideIcon } from "lucide-react";
+import { Menu, X, createLucideIcon } from "lucide-react";
 let ComponentD = createLucideIcon("chevron-down", [
     [
       "path",
@@ -28,7 +28,7 @@ let ComponentD = createLucideIcon("chevron-down", [
     ],
   ]);
 function ComponentU(e) {
-  let { role: t = "" } = e,
+  let { role: t = "", onClose } = e,
     n = usePathname(),
     i = "ADMIN" === t,
     [c, o] = useState({
@@ -44,12 +44,22 @@ function ComponentU(e) {
     }));
   }
   return (
-    <aside className="hidden min-h-screen w-[240px] shrink-0 border-r border-gray-800 bg-gray-950 text-white md:block">
-      <div className="border-b border-gray-800 px-5 py-5">
-        <h2 className="text-lg font-semibold">{"IKS Finance"}</h2>
-        <p className="mt-1 text-xs uppercase tracking-wide text-gray-400">
-          {t || "User"}
-        </p>
+    <aside className="ik-admin-aside hidden min-h-screen w-[240px] shrink-0 border-r border-gray-800 bg-gray-950 text-white md:block">
+      <div className="flex items-center justify-between border-b border-gray-800 px-5 py-5">
+        <div>
+          <h2 className="text-lg font-semibold">{"IKS Finance"}</h2>
+          <p className="mt-1 text-xs uppercase tracking-wide text-gray-400">
+            {t || "User"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ik-drawer-close"
+          aria-label="Close navigation"
+        >
+          <X size={18} />
+        </button>
       </div>
       <nav className="space-y-5 px-3 py-4 text-sm">
         <ComponentM title="Main" open={c.main} onToggle={() => l("main")}>
@@ -229,15 +239,32 @@ function AdminWorkspace(e) {
           (mobileOpen ? "nav-mobile-open" : "")
         }
       >
-        <button
-          className="nav-toggle"
-          type="button"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? "Close navigation" : "Open navigation"}
-        </button>
-        <ComponentU role={d} />
+        <div className="ik-admin-topbar">
+          <button
+            className="ik-admin-menu-btn"
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-label="Open navigation"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu size={18} />
+            <span>{"Menu"}</span>
+          </button>
+          <span className="font-semibold text-base tracking-tight">
+            {"IKS Finance"}
+          </span>
+          <span className="text-[11px] uppercase tracking-wide px-2 py-1 rounded bg-gray-800 text-gray-300">
+            {d || "Staff"}
+          </span>
+        </div>
+        {mobileOpen && (
+          <div
+            className="ik-admin-backdrop"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        <ComponentU role={d} onClose={() => setMobileOpen(false)} />
         <div className="min-w-0 flex-1">{t}</div>
       </div>
     </DateRangeProvider>

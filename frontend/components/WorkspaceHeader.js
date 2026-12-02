@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useRef } from "react";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import { createLucideIcon } from "lucide-react";
-import { apiGet } from "./api";
-import { apiPost } from "./api";
-import { clearAccessToken } from "./api";
-let ComponentL = createLucideIcon("bell", [
+import { apiGet, apiPost, clearAccessToken } from "./api";
+
+const BellIcon = createLucideIcon("bell", [
   [
     "path",
     {
@@ -24,154 +22,189 @@ let ComponentL = createLucideIcon("bell", [
     },
   ],
 ]);
-function i(e) {
-  let { title: t = "Dashboard" } = e,
-    n = useRouter(),
-    [i, c] = useState(!1),
-    [d, u] = useState(!1),
-    [x, m] = useState([]),
-    [h, y] = useState(0),
-    [g] = useState(() => localStorage.getItem("role") || "User"),
-    [p, f] = useState({
-      name: "User",
-      username: "",
-      role: "",
-    }),
-    b = useRef(null),
-    v = useRef(null);
-  async function w() {
+
+const CLIENT_LINKS = [
+  { href: "/clients", label: "Dashboard" },
+  { href: "/clients/transactions", label: "Transactions" },
+  { href: "/clients/requests", label: "Requests" },
+  { href: "/clients/kyc", label: "KYC" },
+  { href: "/clients/settings", label: "Settings" },
+];
+
+function WorkspaceHeader({ title = "Dashboard" }) {
+  const router = useRouter();
+  const pathname = usePathname() || "";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [storedRole] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("role") || "User" : "User",
+  );
+  const [profile, setProfile] = useState({
+    name: "User",
+    username: "",
+    role: "",
+  });
+  const profileRef = useRef(null);
+  const notifRef = useRef(null);
+
+  async function loadNotifications() {
     try {
-      let e = await apiGet("/notifications");
-      (m((null == e ? void 0 : e.notifications) || []),
-        y((null == e ? void 0 : e.unread_count) || 0));
-    } catch (e) {
-      (m([]), y(0));
+      const res = await apiGet("/notifications");
+      setNotifications(res?.notifications || []);
+      setUnreadCount(res?.unread_count || 0);
+    } catch {
+      setNotifications([]);
+      setUnreadCount(0);
     }
   }
-  async function j(e) {
-    if (
-      ((null == e ? void 0 : e.is_read) ||
-        (apiPost("/notifications/".concat(e.id, "/read"), {}).catch(() => {}),
-        m((t) =>
-          t.map((t) =>
-            t.id === e.id
-              ? {
-                  ...t,
-                  is_read: !0,
-                }
-              : t,
-          ),
-        ),
-        y((e) => Math.max(0, e - 1))),
-      u(!1),
-      (null == e ? void 0 : e.category) === "application_request" &&
-        (null == e ? void 0 : e.application_request_id))
-    ) {
-      let t = "/admin/application-requests?request=".concat(
-        e.application_request_id,
+
+  async function handleNotifClick(item) {
+    if (!item?.is_read) {
+      apiPost(`/notifications/${item.id}/read`, {}).catch(() => {});
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
       );
+      setUnreadCount((c) => Math.max(0, c - 1));
+    }
+    setNotifOpen(false);
+    const activeRole = profile.role || storedRole;
+    if (item?.category === "application_request" && item?.application_request_id) {
+      const url = `/admin/application-requests?request=${item.application_request_id}`;
       window.location.pathname.startsWith("/admin/application-requests")
-        ? window.location.assign(t)
-        : n.push(t);
-    } else if ((null == e ? void 0 : e.category) === "kyc") {
-      let t =
-        "CLIENT" === (p.role || g)
+        ? window.location.assign(url)
+        : router.push(url);
+    } else if (item?.category === "kyc") {
+      const url =
+        activeRole === "CLIENT"
           ? "/clients/kyc"
-          : e.client_id
-            ? "/admin/clients/kyc?client_id=".concat(e.client_id)
+          : item.client_id
+            ? `/admin/clients/kyc?client_id=${item.client_id}`
             : "/admin/clients";
-      window.location.pathname === t.split("?")[0]
-        ? window.location.assign(t)
-        : n.push(t);
-    } else if ((null == e ? void 0 : e.category) === "due_reminder") {
-      let t =
-        "CLIENT" === (p.role || g)
+      window.location.pathname === url.split("?")[0]
+        ? window.location.assign(url)
+        : router.push(url);
+    } else if (item?.category === "due_reminder") {
+      const url =
+        activeRole === "CLIENT"
           ? "/clients/transactions"
-          : e.client_id
-            ? "/admin/due_payment/dues?client_id=".concat(e.client_id)
+          : item.client_id
+            ? `/admin/due_payment/dues?client_id=${item.client_id}`
             : "/admin/due_payment";
-      window.location.pathname === t.split("?")[0]
-        ? window.location.assign(t)
-        : n.push(t);
+      window.location.pathname === url.split("?")[0]
+        ? window.location.assign(url)
+        : router.push(url);
     }
   }
-  return (
-    useEffect(() => {
-      let e = !0;
-      return (
-        apiGet("/auth/me")
-          .then((t) => {
-            e &&
-              (f({
-                name: (null == t ? void 0 : t.name) || "User",
-                username: (null == t ? void 0 : t.username) || "",
-                role: (null == t ? void 0 : t.role) || "",
-              }),
-              w());
-          })
-          .catch(() => {}),
-        () => {
-          e = !1;
-        }
-      );
-    }, []),
-    useEffect(() => {
-      function e(e) {
-        (b.current && !b.current.contains(e.target) && c(!1),
-          v.current && !v.current.contains(e.target) && u(!1));
+
+  useEffect(() => {
+    let active = true;
+    apiGet("/auth/me")
+      .then((me) => {
+        if (!active) return;
+        setProfile({
+          name: me?.name || "User",
+          username: me?.username || "",
+          role: me?.role || "",
+        });
+        loadNotifications();
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleOutside(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setMenuOpen(false);
       }
-      return (
-        document.addEventListener("mousedown", e),
-        () => document.removeEventListener("mousedown", e)
-      );
-    }, []),
-    (
-      <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
-        <div className="flex items-center space-x-3">
-          <h1 className="text-lg font-semibold text-gray-800">
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const effectiveRole = profile.role || storedRole;
+  const isClientArea =
+    pathname.startsWith("/clients") || effectiveRole === "CLIENT";
+  const isAdminArea = pathname.startsWith("/admin");
+
+  return (
+    <div className="ik-sticky-header sticky top-0 z-30">
+      <header className="ik-header-inner h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-2 px-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1
+            className={
+              "ik-header-brand text-lg font-semibold text-gray-800 " +
+              (isAdminArea ? "is-admin" : "")
+            }
+          >
             {"IKS Finance"}
           </h1>
-          <span className="text-gray-300">{"|"}</span>
-          <span className="text-sm font-medium text-gray-600">{t}</span>
+          <span
+            className={
+              "ik-header-sep text-gray-300 " + (isAdminArea ? "is-admin" : "")
+            }
+          >
+            {"|"}
+          </span>
+          <span className="ik-header-title text-sm font-medium text-gray-600">
+            {title}
+          </span>
         </div>
-        <div className="flex items-center space-x-3">
-          <div className="relative" ref={v}>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative" ref={notifRef}>
             <button
               type="button"
               onClick={() => {
-                (u((e) => !e), w());
+                setNotifOpen((prev) => !prev);
+                loadNotifications();
               }}
-              className="relative rounded p-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+              className="ik-icon-btn relative rounded p-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900"
               title="Notifications"
+              aria-label="Notifications"
             >
-              <ComponentL size={18} />
-              {h > 0 && (
+              <BellIcon size={18} />
+              {unreadCount > 0 && (
                 <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[10px] font-semibold text-white">
-                  {h}
+                  {unreadCount}
                 </span>
               )}
             </button>
-            {d && (
-              <div className="absolute right-0 top-10 z-50 w-80 rounded border border-gray-200 bg-white shadow">
-                <div className="border-b border-gray-100 px-3 py-2">
+            {notifOpen && (
+              <div className="ik-popover absolute right-0 top-10 z-50 w-80 rounded border border-gray-200 bg-white shadow-lg overflow-hidden">
+                <div className="border-b border-gray-100 px-3 py-2 flex items-center justify-between">
                   <p className="text-sm font-semibold text-gray-900">
                     {"Notifications"}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    className="ik-mobile-only text-xs text-gray-500 px-2 py-1"
+                  >
+                    {"Close"}
+                  </button>
                 </div>
                 <div className="max-h-96 overflow-y-auto">
-                  {x.length ? (
-                    x.map((e) => (
+                  {notifications.length ? (
+                    notifications.map((item) => (
                       <button
                         type="button"
-                        onClick={() => j(e)}
-                        className={"block w-full border-b border-gray-100 px-3 py-2 text-left text-sm hover:bg-gray-50 ".concat(
-                          e.is_read ? "bg-white" : "bg-blue-50",
-                        )}
-                        key={e.id}
+                        onClick={() => handleNotifClick(item)}
+                        className={
+                          "block w-full border-b border-gray-100 px-3 py-3 text-left text-sm hover:bg-gray-50 " +
+                          (item.is_read ? "bg-white" : "bg-blue-50")
+                        }
+                        key={item.id}
                       >
-                        <p className="font-medium text-gray-900">{e.title}</p>
+                        <p className="font-medium text-gray-900">{item.title}</p>
                         <p className="mt-1 text-xs leading-5 text-gray-600">
-                          {e.message}
+                          {item.message}
                         </p>
                       </button>
                     ))
@@ -184,51 +217,56 @@ function i(e) {
               </div>
             )}
           </div>
-          <div className="flex items-center space-x-3 relative" ref={b}>
+          <div className="flex items-center relative" ref={profileRef}>
             <button
-              onClick={() => c((e) => !e)}
-              className="text-sm text-gray-700 hover:text-gray-900 px-2 py-1 rounded hover:bg-gray-100"
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="ik-touch-btn text-sm text-gray-700 hover:text-gray-900 px-2.5 py-1.5 rounded hover:bg-gray-100 max-w-[140px] truncate"
             >
-              {p.name}
+              {profile.name}
             </button>
-            {i && (
-              <div className="absolute right-0 top-9 w-64 bg-white border border-gray-200 rounded shadow z-50">
-                <div className="px-3 py-2 border-b border-gray-100 text-xs text-gray-700">
-                  <p>
-                    <span className="font-semibold">{"Name:"}</span> {p.name}
+            {menuOpen && (
+              <div className="ik-popover absolute right-0 top-10 w-64 bg-white border border-gray-200 rounded shadow-lg z-50 overflow-hidden">
+                <div className="px-3 py-2.5 border-b border-gray-100 text-xs text-gray-700 space-y-1">
+                  <p className="truncate">
+                    <span className="font-semibold">{"Name:"}</span>{" "}
+                    {profile.name}
                   </p>
-                  <p>
+                  <p className="break-all">
                     <span className="font-semibold">{"Username:"}</span>{" "}
-                    {p.username || "-"}
+                    {profile.username || "-"}
                   </p>
                   <p>
                     <span className="font-semibold">{"Password:"}</span>
                     {" ********"}
                   </p>
                   <p>
-                    <span className="font-semibold">{"Role:"}</span> {g}
+                    <span className="font-semibold">{"Role:"}</span>{" "}
+                    {effectiveRole}
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => {
-                    (c(!1),
-                      n.push(
-                        "CLIENT" === (p.role || g)
-                          ? "/clients/settings"
-                          : "/admin/settings",
-                      ));
+                    setMenuOpen(false);
+                    router.push(
+                      effectiveRole === "CLIENT"
+                        ? "/clients/settings"
+                        : "/admin/settings",
+                    );
                   }}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
+                  className="w-full text-left px-3 py-3 text-sm hover:bg-gray-50"
                 >
                   {"Profile & Password"}
                 </button>
                 <button
-                  onClick={function () {
-                    (clearAccessToken(),
-                      localStorage.removeItem("role"),
-                      n.push("/"));
+                  type="button"
+                  onClick={() => {
+                    clearAccessToken();
+                    localStorage.removeItem("role");
+                    router.push("/");
                   }}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 text-red-600"
+                  className="w-full text-left px-3 py-3 text-sm hover:bg-gray-50 text-red-600 border-t border-gray-100"
                 >
                   {"Logout"}
                 </button>
@@ -237,7 +275,30 @@ function i(e) {
           </div>
         </div>
       </header>
-    )
+      {isClientArea && (
+        <nav className="ik-client-nav-wrap" aria-label="Client navigation">
+          <div className="ik-client-nav">
+            {CLIENT_LINKS.map((link) => {
+              const cleanPath = pathname.replace(/\/+$/, "") || "/";
+              const active =
+                link.href === "/clients"
+                  ? cleanPath === "/clients"
+                  : cleanPath.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={active ? "is-active" : ""}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </div>
   );
 }
-export { i as default };
+
+export default WorkspaceHeader;

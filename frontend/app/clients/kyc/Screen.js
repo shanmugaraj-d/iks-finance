@@ -59,7 +59,7 @@ function MyKyc() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <WorkspaceHeader title="KYC Status" />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="ik-page-pad mx-auto max-w-5xl px-4 py-6">
         {f ? (
           <ComponentX>{"Loading KYC status..."}</ComponentX>
         ) : g ? (
@@ -67,23 +67,25 @@ function MyKyc() {
         ) : (
           <div className="space-y-5">
             <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-              <div className="flex flex-col gap-5 border-b border-gray-100 p-5 md:flex-row md:items-center">
-                <ComponentC
-                  src={null == t ? void 0 : t.photo_data_url}
-                  name={null == t ? void 0 : t.name}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-gray-500">
-                    {null == t ? void 0 : t.client_code}
-                  </p>
-                  <h1 className="text-2xl font-semibold text-gray-950">
-                    {null == t ? void 0 : t.name}
-                  </h1>
-                  <p className="mt-1 text-sm text-gray-600">
-                    {(null == t ? void 0 : t.phone) || "-"}
-                    {" \xb7 "}
-                    {(null == t ? void 0 : t.partner_name) || "No partner"}
-                  </p>
+              <div className="ik-card-pad flex flex-col gap-4 border-b border-gray-100 p-5 md:flex-row md:items-center">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <ComponentC
+                    src={null == t ? void 0 : t.photo_data_url}
+                    name={null == t ? void 0 : t.name}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-gray-500">
+                      {null == t ? void 0 : t.client_code}
+                    </p>
+                    <h1 className="text-xl md:text-2xl font-semibold text-gray-950 break-words">
+                      {null == t ? void 0 : t.name}
+                    </h1>
+                    <p className="mt-1 text-sm text-gray-600 break-words">
+                      {(null == t ? void 0 : t.phone) || "-"}
+                      {" · "}
+                      {(null == t ? void 0 : t.partner_name) || "No partner"}
+                    </p>
+                  </div>
                 </div>
                 <ComponentD status={null == t ? void 0 : t.kyc_status} />
               </div>
@@ -195,7 +197,7 @@ function MyKyc() {
             <div className="flex justify-end">
               <a
                 href="/clients"
-                className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                className="ik-btn-full-mobile inline-flex items-center rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
               >
                 {"Upload More Documents"}
               </a>
@@ -212,10 +214,10 @@ function ComponentC(e) {
     <img
       src={assetUrl(t)}
       alt={r || "Client"}
-      className="h-24 w-24 rounded border border-gray-200 object-cover"
+      className="h-20 w-20 md:h-24 md:w-24 rounded border border-gray-200 object-cover shrink-0"
     />
   ) : (
-    <div className="flex h-24 w-24 items-center justify-center rounded border border-gray-200 bg-gray-100 text-2xl font-semibold text-gray-500">
+    <div className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded border border-gray-200 bg-gray-100 text-2xl font-semibold text-gray-500 shrink-0">
       {(r || "C").slice(0, 1).toUpperCase()}
     </div>
   );
@@ -250,9 +252,9 @@ function ComponentU(e) {
               className="flex flex-col gap-2 px-3 py-3 text-sm md:flex-row md:items-center md:justify-between"
               key={e.id}
             >
-              <div>
-                <p className="font-medium text-gray-950">{e.document_name}</p>
-                <p className="text-gray-500">
+              <div className="min-w-0">
+                <p className="font-medium text-gray-950 break-words">{e.document_name}</p>
+                <p className="text-gray-500 break-words">
                   {e.document_type}
                   {" - "}
                   {e.file_name}
@@ -262,7 +264,7 @@ function ComponentU(e) {
                 href={assetUrl(e.data_url)}
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-blue-700 hover:underline"
+                className="ik-touch-btn w-fit rounded border border-blue-200 px-3 py-1.5 font-medium text-blue-700 hover:bg-blue-50 shrink-0"
               >
                 {"View"}
               </a>

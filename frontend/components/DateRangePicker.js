@@ -71,10 +71,16 @@ function u() {
         t = p.current.getBoundingClientRect(),
         a = t.left,
         s = t.bottom + 6;
-      (a + 320 > window.innerWidth && (a = window.innerWidth - 340),
-        s + 320 > window.innerHeight && (s = t.top - 330),
-        (e.style.left = a + "px"),
-        (e.style.top = s + "px"));
+      if (window.innerWidth < 768) {
+        e.style.left = "";
+        s = Math.max(12, Math.min(s, window.innerHeight - 360));
+        e.style.top = s + "px";
+      } else {
+        a + 320 > window.innerWidth && (a = window.innerWidth - 340);
+        s + 320 > window.innerHeight && (s = t.top - 330);
+        e.style.left = Math.max(12, a) + "px";
+        e.style.top = Math.max(12, s) + "px";
+      }
     }, [n]),
     useEffect(() => {
       let e = (e) => {
@@ -92,34 +98,38 @@ function u() {
   return (
     <Fragment>
       <button
+        type="button"
         ref={p}
         onClick={() => u(!n)}
-        className="w-[230px] px-5 py-2.5 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition shadow-sm flex items-center gap-2 text-sm"
+        className="ik-date-btn w-[230px] px-5 py-2.5 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition shadow-sm flex items-center gap-2 text-sm"
       >
-        <CalendarDays className="w-4 h-4" />
-        {v
-          ? ""
-              .concat(format(new Date(e.start), "MM/dd/yyyy"), " → ")
-              .concat(format(new Date(e.end), "MM/dd/yyyy"))
-          : "Select Date"}
+        <CalendarDays className="w-4 h-4 shrink-0" />
+        <span className="truncate">
+          {v
+            ? ""
+                .concat(format(new Date(e.start), "MM/dd/yyyy"), " → ")
+                .concat(format(new Date(e.end), "MM/dd/yyyy"))
+            : "Select Date"}
+        </span>
       </button>
       {n && (
         <div
           ref={g}
-          className="fixed z-[2000] bg-white rounded-lg shadow-xl border p-3 w-[320px]"
+          className="ik-date-popover fixed z-[2000] bg-white rounded-lg shadow-xl border p-3 w-[320px]"
         >
           <div className="bg-black text-white p-2 rounded-md mb-3">
             <h3 className="text-sm font-semibold">{"Select Date Range"}</h3>
           </div>
-          <div className="flex gap-3">
-            <div className="w-28 border-r pr-2">
+          <div className="ik-date-body flex gap-3">
+            <div className="ik-date-quick w-28 border-r pr-2">
               <p className="text-xs font-semibold text-gray-600 mb-1">
                 {"Quick"}
               </p>
-              <div className="flex flex-col gap-1.5">
+              <div className="ik-date-quick-grid flex flex-col gap-1.5">
                 {b.map((e) => (
                   <button
-                    className="text-left text-xs px-2 py-1 rounded border bg-gray-50 hover:bg-teal-100 transition"
+                    type="button"
+                    className="text-left text-xs px-2 py-2 rounded border bg-gray-50 hover:bg-teal-100 transition"
                     onClick={() => {
                       (t(e.value), u(!1));
                     }}

@@ -43,7 +43,7 @@ function CapitalEntry() {
       }
     };
   return (
-    <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="ik-page-pad px-4 py-6 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
       <form
         onSubmit={(e) => {
           (e.preventDefault(), d(n, "Successfully invested the amount!"));

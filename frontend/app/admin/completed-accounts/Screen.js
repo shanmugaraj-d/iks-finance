@@ -88,7 +88,7 @@ function CompletedAccounts() {
   return (
     <div>
       <WorkspaceHeader title="Completed Accounts" />
-      <div className="max-w-[99%] mx-auto mt-3 space-y-4">
+      <div className="ik-page-pad max-w-[99%] mx-auto mt-3 space-y-4">
         {b && <p className="text-sm text-red-600">{b}</p>}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <ComponentL
@@ -199,7 +199,70 @@ function CompletedAccounts() {
               placeholder="All Categories"
             />
           </div>
-          <div className="overflow-x-auto max-h-[65vh]">
+          <div className="ik-mobile-only bg-gray-50">
+            {y ? (
+              <p className="px-4 py-8 text-center text-sm text-gray-500 bg-white">
+                {"Loading completed accounts..."}
+              </p>
+            ) : 0 === _.length ? (
+              <p className="px-4 py-8 text-center text-sm text-gray-500 bg-white">
+                {"No completed accounts found"}
+              </p>
+            ) : (
+              <div className="ik-mobile-cards">
+                {_.map((e) => (
+                  <div className="ik-mobile-card" key={e.account_id}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 break-words">
+                          {e.client_name}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {e.client_code} {"·"} {e.account_code}
+                        </p>
+                      </div>
+                      <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700 capitalize shrink-0">
+                        {e.status}
+                      </span>
+                    </div>
+                    <div className="ik-kv-grid">
+                      <div>
+                        <p className="ik-kv-label">{"Phone"}</p>
+                        <p className="ik-kv-value">{e.phone || "-"}</p>
+                      </div>
+                      <div>
+                        <p className="ik-kv-label">{"Category"}</p>
+                        <p className="ik-kv-value capitalize">
+                          {e.category || "-"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="ik-kv-label">{"Principal"}</p>
+                        <p className="ik-kv-value text-green-700">
+                          {"₹"}{i(e.principal_amount)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="ik-kv-label">{"Balance"}</p>
+                        <p className="ik-kv-value text-red-700">
+                          {"₹"}{i(e.balance)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="ik-kv-label">{"District"}</p>
+                        <p className="ik-kv-value">{e.district || "-"}</p>
+                      </div>
+                      <div>
+                        <p className="ik-kv-label">{"State"}</p>
+                        <p className="ik-kv-value">{e.state || "-"}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ik-desktop-only overflow-x-auto max-h-[65vh]">
             <table className="w-full text-sm text-left">
               <thead className="sticky top-0 bg-gray-100 border-b border-gray-200">
                 <tr>

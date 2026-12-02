@@ -261,7 +261,71 @@ function ComponentG(e) {
     s = t.reduce((e, t) => e + (Number(t.due_amount) || 0), 0),
     a = t.reduce((e, t) => e + (Number(t.paid_amount) || 0), 0);
   return (
-    <div className="overflow-x-auto mt-6">
+    <div className="mt-4 md:mt-6">
+      <div className="ik-mobile-only">
+        {t.length > 0 ? (
+          <div className="space-y-2.5">
+            {t.map((e, idx) => {
+              const statusLow = (e.status || "").toLowerCase();
+              return (
+                <div
+                  className="ik-mobile-card"
+                  key={e.due_id != null ? e.due_id : idx}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">
+                        {"#"}{idx + 1} {"·"} {e.due_date || "-"}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize mt-0.5">
+                        {e.category || "-"}
+                      </p>
+                    </div>
+                    {"paid" === statusLow ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded font-semibold">
+                        <CircleCheckBig size={14} />
+                        {"Paid"}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded font-semibold">
+                        <CircleAlert size={14} />
+                        {"Pending"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="ik-kv-grid">
+                    <div>
+                      <p className="ik-kv-label">{"Due Amount"}</p>
+                      <p className="ik-kv-value">
+                        {"₹ "}{Number(e.due_amount || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"ROI"}</p>
+                      <p className="ik-kv-value">
+                        {"₹ "}{Number(e.roi || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Payment Date"}</p>
+                      <p className="ik-kv-value">{e.payment_date || "-"}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="rounded-lg bg-slate-100 border border-slate-200 p-3 flex justify-between text-sm font-semibold">
+              <span>{"Total Due: ₹"}{s.toLocaleString("en-IN")}</span>
+              <span>{"Paid: ₹"}{a.toLocaleString("en-IN")}</span>
+            </div>
+          </div>
+        ) : (
+          <p className="py-6 text-center text-sm text-gray-400 italic">
+            {"No dues found."}
+          </p>
+        )}
+      </div>
+      <div className="ik-desktop-only overflow-x-auto">
       <table className="w-full bg-white shadow-md overflow-hidden border border-gray-200">
         <thead className="bg-blue-900 text-slate-100 text-sm font-semibold uppercase tracking-wide">
           <tr>
@@ -340,6 +404,7 @@ function ComponentG(e) {
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -347,7 +412,52 @@ function ComponentP(e) {
   let { borrow: t = [] } = e,
     s = t.reduce((e, t) => e + (Number(t.borrowed_amount) || 0), 0);
   return (
-    <div className="overflow-x-auto mt-6">
+    <div className="mt-4 md:mt-6">
+      <div className="ik-mobile-only">
+        {t.length > 0 ? (
+          <div className="space-y-2.5">
+            {t.map((e, idx) => (
+              <div
+                className="ik-mobile-card"
+                key={e.borrow_id != null ? e.borrow_id : idx}
+              >
+                <div className="flex justify-between text-sm font-semibold text-gray-900">
+                  <span>{"Borrow #"}{idx + 1}</span>
+                  <span className="text-xs text-gray-500">{e.updated_at || "-"}</span>
+                </div>
+                <div className="ik-kv-grid">
+                  <div>
+                    <p className="ik-kv-label">{"Borrowable"}</p>
+                    <p className="ik-kv-value">
+                      {"₹ "}{Number(e.total_borrowable || 0).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="ik-kv-label">{"Borrowed"}</p>
+                    <p className="ik-kv-value">
+                      {"₹ "}{Number(e.borrowed_amount || 0).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="ik-kv-label">{"Balance"}</p>
+                    <p className="ik-kv-value">
+                      {"₹ "}{Number(e.balance_amount || 0).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+            <div className="rounded-lg bg-slate-100 border border-slate-200 p-3 text-sm font-semibold">
+              {"Total Borrowed: ₹"}{s.toLocaleString("en-IN")}
+            </div>
+          </div>
+        ) : (
+          <p className="py-6 text-center text-sm text-gray-400 italic">
+            {"No borrow history found."}
+          </p>
+        )}
+      </div>
+      <div className="ik-desktop-only overflow-x-auto">
       <table className="w-full bg-white shadow-md overflow-hidden border border-gray-200">
         <thead className="bg-blue-900 text-slate-100 text-sm font-semibold uppercase tracking-wide">
           <tr>
@@ -409,6 +519,7 @@ function ComponentP(e) {
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -468,7 +579,7 @@ function ComponentB(e) {
         <button
           type="submit"
           disabled={x}
-          className="bg-green-600 text-white px-4 py-2 rounded"
+          className="ik-btn-full-mobile bg-green-600 text-white px-4 py-2 rounded"
         >
           {x ? "Processing..." : "Pay Now"}
         </button>
@@ -532,7 +643,7 @@ function ComponentJ(e) {
         <button
           type="submit"
           disabled={m}
-          className="bg-blue-600 text-white px-4 py-2 rounded"
+          className="ik-btn-full-mobile bg-blue-600 text-white px-4 py-2 rounded"
         >
           {m ? "Processing..." : "Submit"}
         </button>
@@ -822,8 +933,8 @@ function Component_(e) {
       </button>
       {h && <span className="ml-2 text-sm font-medium text-gray-700">{h}</span>}
       {p && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-[380px] shadow-lg">
+        <div className="ik-modal-backdrop fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-3">
+          <div className="ik-modal-card bg-white rounded-lg p-6 w-full max-w-[380px] shadow-lg">
             <h3 className="text-lg font-semibold mb-3">{"Confirm Action"}</h3>
             <p className="text-sm text-gray-600 mb-4">
               {"delete" === o
@@ -905,8 +1016,8 @@ function S(e) {
         {"Edit Client"}
       </button>
       {c && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
+        <div className="ik-modal-backdrop fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-3">
+          <div className="ik-modal-card bg-white p-6 rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-semibold text-gray-800">
                 {"Edit Client"}
@@ -1268,30 +1379,32 @@ function R(e) {
   let h = (null == o ? void 0 : o.status) === "closed";
   return (
     <div
-      className={"rounded-xl shadow-lg border p-6 max-w-7xl mx-auto\n        ".concat(
+      className={"ik-card-pad rounded-xl shadow-lg border p-6 max-w-7xl mx-auto\n        ".concat(
         h ? "bg-red-50 border-red-200 ring-1 ring-red-300" : "bg-white",
       )}
     >
-      <div className="flex items-center gap-6 border-b pb-6 mb-8">
-        <div className="w-24 h-24 rounded-full bg-slate-200 border flex items-center justify-center text-3xl font-bold text-slate-600 shrink-0">
-          {null !==
-            (n =
-              null === (s = r.name) || void 0 === s
-                ? void 0
-                : null === (t = s[0]) || void 0 === t
+      <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 border-b pb-6 mb-6 md:mb-8">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-slate-200 border flex items-center justify-center text-2xl md:text-3xl font-bold text-slate-600 shrink-0">
+            {null !==
+              (n =
+                null === (s = r.name) || void 0 === s
                   ? void 0
-                  : t.toUpperCase()) && void 0 !== n
-            ? n
-            : "?"}
-        </div>
-        <div className="flex flex-1 items-start gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-800">{r.name}</h2>
+                  : null === (t = s[0]) || void 0 === t
+                    ? void 0
+                    : t.toUpperCase()) && void 0 !== n
+              ? n
+              : "?"}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl md:text-2xl font-bold text-gray-800 break-words">
+              {r.name}
+            </h2>
             <p className="text-sm text-gray-500">
               {"Client ID: "}
               {r.id}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 break-words">
               {"Partner: "}
               {r.pname}
             </p>
@@ -1309,41 +1422,41 @@ function R(e) {
               )}
             </p>
           </div>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <A
-              client={r}
-              account={o}
-              vehicle={i}
-              guarantor={d}
-              insurance={c}
-              dues={x}
-            />
-            {"ADMIN" === m && (
-              <Fragment>
-                <S
-                  client={r}
-                  account={o}
-                  vehicle={i}
-                  guarantor={d}
-                  insurance={c}
-                />
-                <Component_
-                  clientId={r.id}
-                  accountId={o.id}
-                  client={r}
-                  account={o}
-                  vehicle={i}
-                  variant="close"
-                />
-                <Component_
-                  clientId={r.id}
-                  accountId={o.id}
-                  client={r}
-                  variant="delete"
-                />
-              </Fragment>
-            )}
-          </div>
+        </div>
+        <div className="md:ml-auto flex flex-wrap gap-2">
+          <A
+            client={r}
+            account={o}
+            vehicle={i}
+            guarantor={d}
+            insurance={c}
+            dues={x}
+          />
+          {"ADMIN" === m && (
+            <Fragment>
+              <S
+                client={r}
+                account={o}
+                vehicle={i}
+                guarantor={d}
+                insurance={c}
+              />
+              <Component_
+                clientId={r.id}
+                accountId={o.id}
+                client={r}
+                account={o}
+                vehicle={i}
+                variant="close"
+              />
+              <Component_
+                clientId={r.id}
+                accountId={o.id}
+                client={r}
+                variant="delete"
+              />
+            </Fragment>
+          )}
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -1493,10 +1606,10 @@ function B() {
     y = i.unpaid_count;
   return (
     <div className="w-full bg-slate-100 min-h-screen">
-      <main className="p-6 space-y-12">
+      <main className="ik-page-pad p-6 space-y-8 md:space-y-12">
         <section ref={p.profile} className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-2xl font-semibold text-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xl md:text-2xl font-semibold text-slate-900">
               {"Client Profile"}
             </h3>
             <button

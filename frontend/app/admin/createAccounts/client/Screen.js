@@ -404,7 +404,7 @@ function CreateClient() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-sm bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70"
+              className="ik-btn-full-mobile px-5 py-2.5 text-sm bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-70 rounded"
             >
               {submitting ? "Submitting..." : "Create Client"}
             </button>
@@ -541,7 +541,7 @@ function PhotoUpload(e) {
             null === (t = e.target.files) || void 0 === t ? void 0 : t[0],
           );
         }}
-        className="text-sm"
+        className="w-full text-sm"
       />
       {t && (
         <button
@@ -641,17 +641,17 @@ function SupportingDocuments(e) {
       </div>
       {t.map((e, n) => (
         <div
-          className="flex flex-col md:flex-row md:items-center justify-between gap-2 border border-gray-200 px-3 py-2 text-sm"
+          className="flex flex-col md:flex-row md:items-center justify-between gap-2 border border-gray-200 px-3 py-2 text-sm rounded"
           key={"".concat(e.file_name, "-").concat(n)}
         >
-          <span>
+          <span className="min-w-0 break-words">
             {e.document_name}
             {" - "}
             {e.document_type}
             {" - "}
             {e.file_name}
           </span>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3 shrink-0">
             <a
               href={e.data_url}
               target="_blank"

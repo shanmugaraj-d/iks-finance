@@ -268,9 +268,9 @@ function ComponentH(e) {
     h = l > 0 ? ((c / l) * 100).toFixed(2) : 0;
   return (
     <div className="space-y-6">
-      <div className="bg-white shadow rounded-lg p-6">
-        <div className="flex justify-between">
-          <h2 className="text-lg font-semibold mb-4 text-blue-600">
+      <div className="ik-card-pad bg-white shadow rounded-lg p-6">
+        <div className="ik-stack-mobile flex justify-between items-start gap-3 mb-4">
+          <h2 className="text-lg font-semibold text-blue-600">
             {"Due Statistics"}
           </h2>
           <DateRangePicker />
@@ -503,16 +503,16 @@ function ComponentP() {
         ) : (
           <Fragment>
             <div className="px-2 pt-2">
-              <div className="flex justify-between items-center border-b border-gray-200">
-                <div className="flex gap-4">
+              <div className="border-b border-gray-200">
+                <div className="ik-tabs-scroll flex gap-2">
                   {f.map((a) => (
                     <button
+                      type="button"
                       onClick={() => t(a.key)}
-                      className={"\n                  px-3 py-2 text-sm font-medium transition border-b-2\n                  ".concat(
+                      className={"ik-touch-btn px-3 py-2 text-sm font-medium transition border-b-2 shrink-0 ".concat(
                         e === a.key
                           ? "border-slate-700 text-slate-800"
                           : "border-transparent text-slate-500 hover:text-slate-700",
-                        "\n                ",
                       )}
                       key={a.key}
                     >

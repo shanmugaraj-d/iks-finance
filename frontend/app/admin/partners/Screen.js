@@ -141,17 +141,17 @@ function ComponentY(e) {
   let { partner: t = {}, chart: n } = e;
   return (
     <div className="bg-gray-50">
-      <div className="bg-white shadow border rounded-xl p-6">
-        <div className="flex items-center gap-5 border-b pb-5 mb-6">
+      <div className="ik-card-pad bg-white shadow border rounded-xl p-6">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-5 border-b pb-5 mb-6">
           <Image
             src={g}
             width={80}
             height={80}
-            className="rounded-full object-cover border"
+            className="rounded-full object-cover border shrink-0"
             alt="Profile"
           />
-          <div>
-            <h2 className="text-xl font-bold text-gray-800">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-gray-800 break-words">
               {(null == t ? void 0 : t.name) || "N/A"}
             </h2>
             <p className="text-sm text-gray-500">
@@ -249,11 +249,12 @@ function ComponentB(e) {
 function ComponentF(e) {
   let { activeTab: t, setActiveTab: n } = e;
   return (
-    <div className="flex border-b border-gray-200">
+    <div className="ik-tabs-scroll flex border-b border-gray-200">
       {["clients", "pickup"].map((e) => (
         <button
+          type="button"
           onClick={() => (null == n ? void 0 : n(e))}
-          className={"px-6 py-3 text-sm font-semibold ".concat(
+          className={"ik-touch-btn px-5 py-3 text-sm font-semibold shrink-0 ".concat(
             t === e
               ? "text-blue-700 border-b-2 border-blue-600"
               : "text-gray-500 hover:text-gray-700",
@@ -276,7 +277,69 @@ function ComponentJ(e) {
             {"Funder Clients"}
           </h3>
         </div>
-        <div className="max-h-[420px] overflow-y-auto">
+        <div className="ik-mobile-only bg-gray-50">
+          {0 === t.length ? (
+            <p className="px-4 py-8 text-center text-sm text-gray-500 bg-white">
+              {"No clients found"}
+            </p>
+          ) : (
+            <div className="ik-mobile-cards">
+              {t.map((e, idx) => (
+                <div className="ik-mobile-card" key={(e && e.id) || idx}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 break-words">
+                        {(e && e.client && e.client.name) || "-"}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {(e && e.client && e.client.phone) || "-"}
+                      </p>
+                    </div>
+                    <span
+                      className={
+                        "px-2 py-1 rounded-full text-xs font-semibold shrink-0 " +
+                        (e && e.account && e.account.status === "Active"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700")
+                      }
+                    >
+                      {(e && e.account && e.account.status) || "Unknown"}
+                    </span>
+                  </div>
+                  <div className="ik-kv-grid">
+                    <div>
+                      <p className="ik-kv-label">{"Amount"}</p>
+                      <p className="ik-kv-value text-green-700">
+                        {"₹"}
+                        {Number((e && e.account && e.account.amount) || 0).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Balance"}</p>
+                      <p className="ik-kv-value text-red-700">
+                        {"₹"}
+                        {Number((e && e.account && e.account.balance) || 0).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Category"}</p>
+                      <p className="ik-kv-value capitalize">
+                        {(e && e.account && e.account.category) || "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Date"}</p>
+                      <p className="ik-kv-value">
+                        {(e && e.account && e.account.date) || "-"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="ik-desktop-only max-h-[420px] overflow-y-auto">
           <table className="min-w-full text-sm text-left">
             <thead className="sticky top-0 bg-gray-100 z-10 border-b">
               <tr className="text-gray-700 font-semibold">
@@ -448,39 +511,117 @@ function N(e) {
             {"Client Due Records"}
           </h3>
         </div>
-        <div className="px-5 py-3 border-b flex flex-wrap gap-3">
+        <div className="px-4 py-3 border-b flex flex-wrap gap-3">
           <input
             type="text"
             placeholder="Filter by Name"
             value={s}
             onChange={(e) => r(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm w-52"
+            className="border rounded-lg px-3 py-2 text-sm w-full md:w-52"
           />
           <input
             type="text"
             placeholder="Filter by Phone"
             value={d}
             onChange={(e) => i(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm w-52"
+            className="border rounded-lg px-3 py-2 text-sm w-full md:w-52"
           />
           <input
             type="text"
             placeholder="Filter by Client ID"
             value={o}
             onChange={(e) => c(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm w-52"
+            className="border rounded-lg px-3 py-2 text-sm w-full md:w-52"
           />
           <select
             value={u}
             onChange={(e) => x(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm w-full md:w-auto"
           >
             <option value="">{"All Status"}</option>
             <option value="unpaid">{"Unpaid"}</option>
             <option value="paid">{"Paid"}</option>
           </select>
         </div>
-        <div className="max-h-[480px] overflow-y-auto">
+        <div className="ik-mobile-only bg-gray-50">
+          {0 === m.length ? (
+            <p className="px-4 py-8 text-center text-sm text-gray-500 bg-white">
+              {"No pickup records found"}
+            </p>
+          ) : (
+            <div className="ik-mobile-cards">
+              {m.map((e, idx) => (
+                <div
+                  className="ik-mobile-card is-clickable"
+                  onClick={() =>
+                    n.push("/reports?client_id=".concat(e && e.id))
+                  }
+                  key={idx}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 break-words">
+                        {(e && e.client && e.client.name) || "-"}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {(e && e.client && e.client.phone) || "-"}
+                      </p>
+                    </div>
+                    <span
+                      className={
+                        "px-2 py-1 rounded-full text-xs font-semibold shrink-0 capitalize " +
+                        (e && e.due && e.due.status === "unpaid"
+                          ? "bg-red-100 text-red-700"
+                          : "bg-green-100 text-green-700")
+                      }
+                    >
+                      {(e && e.due && e.due.status) || "unknown"}
+                    </span>
+                  </div>
+                  <div className="ik-kv-grid">
+                    <div>
+                      <p className="ik-kv-label">{"Due Date"}</p>
+                      <p className="ik-kv-value">
+                        {(e && e.due && e.due.due_date) || "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Category"}</p>
+                      <p className="ik-kv-value capitalize">
+                        {(e && e.account && e.account.category) || "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Due Amount"}</p>
+                      <p className="ik-kv-value">
+                        {"₹"}{(e && e.due && e.due.due_amount) || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Due ROI"}</p>
+                      <p className="ik-kv-value">
+                        {"₹"}{(e && e.due && e.due.due_roi) || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Loan Amount"}</p>
+                      <p className="ik-kv-value">
+                        {"₹"}{(e && e.account && e.account.amount) || 0}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="ik-kv-label">{"Loan Balance"}</p>
+                      <p className="ik-kv-value">
+                        {"₹"}{(e && e.account && e.account.balance) || 0}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="ik-desktop-only max-h-[480px] overflow-y-auto">
           <table className="min-w-full text-sm text-left">
             <thead className="sticky top-0 bg-gray-100 z-10 border-b">
               <tr className="font-semibold text-gray-700">
@@ -683,29 +824,30 @@ function ComponentK(e) {
       <div
         className={"\n        bg-white shadow transition-all duration-300\n        ".concat(
           d
-            ? "fixed inset-0 z-50 p-6 w-screen h-screen"
-            : "w-full p-6 border rounded-xl relative",
+            ? "ik-card-pad fixed inset-0 z-50 p-6 w-screen h-screen overflow-y-auto"
+            : "ik-card-pad w-full p-6 border rounded-xl relative",
           "\n      ",
         )}
       >
-        <div className="flex justify-between items-center mb-4">
+        <div className="ik-toolbar flex justify-between items-center mb-4">
           <h3 className="text-xl font-semibold">{"Tables"}</h3>
-          <div className="flex gap-3">
+          <div className="ik-toolbar-actions flex flex-wrap gap-3">
             <DateRangePicker onChange={(e) => u(e)} />
             {"pickup" === t && (
               <button
                 type="button"
                 onClick={k}
                 disabled={v}
-                className="px-4 py-2 text-sm bg-red-700 text-white rounded hover:bg-red-800 disabled:opacity-50"
+                className="ik-touch-btn px-4 py-2 text-sm bg-red-700 text-white rounded hover:bg-red-800 disabled:opacity-50"
               >
                 {v ? "Sending..." : "Send Due Reminders"}
               </button>
             )}
             <ComponentB targetRef={o} label="Print Table" />
             <button
+              type="button"
               onClick={() => i((e) => !e)}
-              className="px-4 py-2 text-sm bg-gray-900 text-white rounded hover:bg-black"
+              className="ik-touch-btn px-4 py-2 text-sm bg-gray-900 text-white rounded hover:bg-black"
             >
               {d ? "Min Screen" : "Full Screen"}
             </button>
@@ -780,17 +922,18 @@ function D() {
   });
   return (
     <div className="min-h-screen bg-slate-100">
-      <main className="w-full p-6">
-        <div className="flex justify-between items-center mb-6">
+      <main className="ik-page-pad w-full p-6">
+        <div className="ik-stack-mobile flex justify-between items-center gap-3 mb-6">
           <h1 className="text-xl font-semibold text-slate-800">
             {"Funder Details"}
           </h1>
           {r ? (
             <button
+              type="button"
               onClick={() => {
                 (d(null), o("clients"));
               }}
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm transition"
+              className="ik-btn-full-mobile px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm transition"
             >
               {"← Back"}
             </button>
@@ -800,7 +943,7 @@ function D() {
               placeholder="Search funder..."
               value={n}
               onChange={(e) => s(e.target.value)}
-              className="border px-3 py-1.5 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="border px-3 py-2 rounded-md text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           )}
         </div>

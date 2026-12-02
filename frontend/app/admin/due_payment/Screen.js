@@ -191,7 +191,7 @@ function DuePayments() {
   return (
     <div className="min-h-full flex flex-col bg-gray-100">
       <WorkspaceHeader title="Due Payments Dashboard" />
-      <div className="flex-1 px-6 py-6">
+      <div className="ik-page-pad flex-1 px-6 py-6">
         <div className="mb-4 border-b pb-1">
           <h1 className="text-xl font-semibold text-gray-900">
             {"Due Dashboard"}
@@ -300,7 +300,7 @@ function DuePayments() {
                 type="button"
                 onClick={C}
                 disabled={b || 0 === w.length}
-                className="px-4 py-2 bg-black text-white text-sm font-medium hover:bg-gray-900 disabled:opacity-50"
+                className="ik-btn-full-mobile px-4 py-2 bg-black text-white text-sm font-medium hover:bg-gray-900 disabled:opacity-50 rounded"
               >
                 {b ? "Sending..." : "Send Due Reminders"}
               </button>

@@ -80,7 +80,7 @@ function ClientSettings() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <WorkspaceHeader title="Profile & Password" />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="ik-page-pad mx-auto max-w-5xl px-4 py-6">
         <div className="grid gap-5 md:grid-cols-2">
           <section className="rounded-lg border border-gray-200 bg-white p-5">
             <div className="mb-4 flex items-center gap-3">
@@ -160,9 +160,9 @@ function ClientSettings() {
 function ComponentU(e) {
   let { label: s, value: r } = e;
   return (
-    <div className="flex justify-between border-b border-gray-100 py-3 text-sm last:border-b-0">
-      <span className="text-gray-500">{s}</span>
-      <span className="font-medium text-gray-950">{r}</span>
+    <div className="flex justify-between gap-3 border-b border-gray-100 py-3 text-sm last:border-b-0">
+      <span className="text-gray-500 shrink-0">{s}</span>
+      <span className="font-medium text-gray-950 text-right break-all">{r}</span>
     </div>
   );
 }

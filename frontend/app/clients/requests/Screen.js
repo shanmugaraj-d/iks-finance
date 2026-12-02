@@ -39,7 +39,7 @@ function MyRequests() {
     (
       <div className="min-h-screen bg-gray-50 text-gray-900">
         <WorkspaceHeader title="Request History" />
-        <main className="mx-auto max-w-6xl px-4 py-6">
+        <main className="ik-page-pad mx-auto max-w-6xl px-4 py-6">
           {r ? (
             <p className="rounded border bg-white p-4 text-sm text-gray-600">
               {"Loading requests..."}
