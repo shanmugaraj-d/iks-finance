@@ -44,6 +44,7 @@ def create_account(
             roi=data.roi,
             start_date=data.start_date,
             partner_id=client.partner_id,
+            tenure_months=data.tenure_months,
         )
         return {"account_id": account.id, "account_code": account.code}
     except HTTPException:

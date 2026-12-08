@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import extract
 
 from app.models.models import Client, DuePayment, CustomAccount, BorrowAmount, Partner
+from app.services.account_service import resolve_tenure_months
 
 
 # =========================================================
@@ -56,12 +57,25 @@ def generate_finance_vatti_dues(db: Session):
             ):
                 continue
 
+            # Respect configured installment limit for finance accounts
+            effective_tenure = resolve_tenure_months(acc.category, acc.tenure_months) or 10
+            if acc.category == "finance":
+                existing_dues_count = (
+                    db.query(DuePayment)
+                    .filter(DuePayment.account_id == acc.id)
+                    .count()
+                )
+                if existing_dues_count >= effective_tenure:
+                    continue
+
             # Monthly base for finance only
-            monthly_base = (
-                acc.principal_amount / Decimal("10")
-                if acc.category == "finance"
-                else Decimal("0")
-            )
+            if acc.category == "finance":
+                if acc.custom_due_amount is not None:
+                    monthly_base = Decimal(acc.custom_due_amount)
+                else:
+                    monthly_base = acc.principal_amount / Decimal(effective_tenure)
+            else:
+                monthly_base = Decimal("0")
 
             # ROI Calculation
             if acc.start_date >= default_date:
@@ -80,11 +94,11 @@ def generate_finance_vatti_dues(db: Session):
                         - 1
                     )
 
-                    if mon > 9:
+                    if mon >= effective_tenure:
                         continue
 
                     roi_calc = acc.principal_amount - (
-                        Decimal(mon) * (acc.principal_amount / Decimal("10"))
+                        Decimal(mon) * (acc.principal_amount / Decimal(effective_tenure))
                     )
                     roi = (acc.roi / Decimal("100")) * roi_calc
                 else:
@@ -168,6 +182,9 @@ def generate_shipfund_dues(db: Session):
             if exists:
                 continue
 
+            effective_tenure = resolve_tenure_months(acc.category, acc.tenure_months) or 20
+            tenure_decimal = Decimal(effective_tenure)
+
             # Get latest borrow record
             borrow = (
                 db.query(BorrowAmount)
@@ -176,31 +193,38 @@ def generate_shipfund_dues(db: Session):
                 .first()
             )
 
-            # Monthly due calculation
-            if borrow:
+            # Monthly due calculation (respect admin-edited custom_due_amount if set)
+            if acc.custom_due_amount is not None:
+                monthly_base = Decimal(acc.custom_due_amount)
+            elif borrow:
                 monthly_base = (
-                    (acc.principal_amount / Decimal("20"))
+                    (acc.principal_amount / tenure_decimal)
                     + (acc.principal_amount * Decimal("0.01"))
                     if acc.borrowed
-                    else (acc.principal_amount / Decimal("20"))
+                    else (acc.principal_amount / tenure_decimal)
                     + (borrow.borrowed_amount * Decimal("0.01"))
                 )
             else:
                 monthly_base = (
-                    (acc.principal_amount / Decimal("20"))
+                    (acc.principal_amount / tenure_decimal)
                     + (acc.principal_amount * Decimal("0.01"))
                     if acc.borrowed
-                    else (acc.principal_amount / Decimal("20"))
+                    else (acc.principal_amount / tenure_decimal)
                 )
 
-            # Months passed since start
+            # Months passed since start & total dues guard
             mon = abs(
                 (today.year - acc.start_date.year) * 12
                 + today.month
                 - acc.start_date.month
             )
+            existing_dues_count = (
+                db.query(DuePayment)
+                .filter(DuePayment.account_id == acc.id)
+                .count()
+            )
 
-            if mon >= 20:
+            if mon >= effective_tenure or existing_dues_count >= effective_tenure:
                 count_paid_dues = (
                     db.query(DuePayment)
                     .filter(
@@ -209,7 +233,7 @@ def generate_shipfund_dues(db: Session):
                     .count()
                 )
 
-                if count_paid_dues >= 20:
+                if count_paid_dues >= effective_tenure:
                     acc.status = "paid"
 
                 continue

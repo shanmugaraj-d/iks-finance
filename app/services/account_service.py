@@ -17,6 +17,41 @@ from app.services.emi_service import (
 from app.utils.last_company import get_or_create_today_company
 
 
+def resolve_tenure_months(
+    category: str | None, tenure_months: int | None = None
+) -> int | None:
+    """Return configured installment count or category default."""
+    if tenure_months is not None and int(tenure_months) > 0:
+        return int(tenure_months)
+    cat = (category or "").strip().lower()
+    if cat == "chitfund":
+        return 20
+    if cat == "finance":
+        return 10
+    return None
+
+
+def resolve_account_due_amount(db: Session, account: CustomAccount) -> Decimal:
+    """Resolve current per-installment due amount for an account."""
+    if account.custom_due_amount is not None:
+        return Decimal(account.custom_due_amount)
+    latest_unpaid = (
+        db.query(DuePayment)
+        .filter(
+            DuePayment.account_id == account.id,
+            DuePayment.status.in_(["pending", "overdue", "unpaid"]),
+        )
+        .order_by(DuePayment.due_date.desc())
+        .first()
+    )
+    if latest_unpaid and latest_unpaid.due_amount is not None:
+        return Decimal(latest_unpaid.due_amount)
+    tenure = resolve_tenure_months(account.category, account.tenure_months)
+    if tenure and tenure > 0 and account.principal_amount is not None:
+        return Decimal(account.principal_amount) / Decimal(tenure)
+    return Decimal("0")
+
+
 # --------------------------------------------------
 # CREATE ACCOUNT + EMI SCHEDULE
 # --------------------------------------------------
@@ -29,6 +64,7 @@ def create_account_with_emi(
     roi: float | None,
     start_date: date,
     partner_id: int,
+    tenure_months: int | None = None,
     *,
     commit: bool = True,
 ):
@@ -53,6 +89,7 @@ def create_account_with_emi(
 
     account_code = generate_account_code(db)
 
+    effective_tenure = resolve_tenure_months(category, tenure_months)
     borrow_balance = principal_amount
     if category == "chitfund":
         borrow_balance = borrow_balance - (principal_amount * 0.04)
@@ -64,6 +101,7 @@ def create_account_with_emi(
         principal_amount=principal_amount,
         balance=borrow_balance,
         roi=roi,
+        tenure_months=effective_tenure,
         status="active",
         start_date=start_date,
     )
@@ -77,7 +115,8 @@ def create_account_with_emi(
 
     last_company = get_or_create_today_company(db)
     if category == "chitfund":
-        monthly_base = principal_amount / 20
+        installments = effective_tenure or 20
+        monthly_base = Decimal(str(principal_amount)) / Decimal(installments)
         due = DuePayment(
             account_id=account.id,
             client_id=client_id,

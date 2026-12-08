@@ -54,6 +54,7 @@ let today = () => new Date().toISOString().split("T")[0],
     category: "finance",
     principal_amount: "",
     roi: "0.2",
+    tenure_months: "10",
     start_date: today(),
     permanent_address: emptyAddress(),
     current_same_as_permanent: !0,
@@ -105,7 +106,16 @@ function CreateClient() {
         [e]: t,
       };
       return (
-        "category" === e && "chitfund" === t && (a.roi = "0"),
+        "category" === e &&
+          "chitfund" === t &&
+          ((a.roi = "0"),
+          (!r.tenure_months || "10" === r.tenure_months) &&
+            (a.tenure_months = "20")),
+        "category" === e &&
+          "finance" === t &&
+          (!r.tenure_months || "20" === r.tenure_months) &&
+          (a.tenure_months = "10"),
+        "category" === e && "loan" === t && (a.tenure_months = ""),
         "category" !== e ||
           "chitfund" === t ||
           (r.roi && "0" !== r.roi) ||
@@ -153,6 +163,11 @@ function CreateClient() {
           form.roi &&
             Number.isNaN(Number(form.roi)) &&
             (t.roi = "ROI must be numeric"),
+          form.tenure_months &&
+            (Number.isNaN(Number(form.tenure_months)) ||
+              Number(form.tenure_months) < 1 ||
+              !Number.isInteger(Number(form.tenure_months))) &&
+            (t.tenure_months = "Installments must be a whole number >= 1"),
           setErrors(t),
           0 === Object.keys(t).length
         );
@@ -179,6 +194,10 @@ function CreateClient() {
                 ? null
                 : Number(form.principal_amount),
             roi: isChitFund ? 0 : form.roi === "" ? null : Number(form.roi),
+            tenure_months:
+              "loan" === form.category || form.tenure_months === ""
+                ? null
+                : Number(form.tenure_months),
             current_address: form.current_same_as_permanent
               ? form.permanent_address
               : form.current_address,
@@ -336,6 +355,33 @@ function CreateClient() {
                 onChange={(e) => updateField("roi", e)}
                 error={errors.roi}
               />
+            )}
+            {"loan" !== form.category && (
+              <div>
+                <TextField
+                  label="Number of Installments / Dues"
+                  type="number"
+                  placeholder={isChitFund ? "e.g. 20" : "e.g. 10"}
+                  value={form.tenure_months}
+                  onChange={(e) =>
+                    updateField("tenure_months", digitsOnly(e).slice(0, 3))
+                  }
+                  error={errors.tenure_months}
+                />
+                {form.principal_amount && Number(form.tenure_months) > 0 && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    {"Est. "}
+                    {"₹"}
+                    {Math.round(
+                      Number(form.principal_amount) /
+                        Number(form.tenure_months),
+                    ).toLocaleString("en-IN")}
+                    {" / installment ("}
+                    {form.tenure_months}
+                    {" dues)"}
+                  </p>
+                )}
+              </div>
             )}
             <TextField
               label="Start Date"

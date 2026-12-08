@@ -110,6 +110,16 @@ function ClientDirectory() {
           filter: "text",
         },
         {
+          key: "due_amount",
+          label: "Due Amt",
+          filter: "text",
+        },
+        {
+          key: "installments",
+          label: "Installments",
+          filter: "text",
+        },
+        {
           key: "balance",
           label: "Balance",
           filter: "text",
@@ -189,6 +199,8 @@ function ClientDirectory() {
             district: e.district || e.city || "-",
             state: e.state || "-",
             amount: o(e.principal_amount),
+            due_amount: o(e.due_amount),
+            installments: e.tenure_months ? "".concat(e.tenure_months, " dues") : "-",
             balance: o(e.balance),
             cibil: ""
               .concat(e.cibil_score || 650, " (")

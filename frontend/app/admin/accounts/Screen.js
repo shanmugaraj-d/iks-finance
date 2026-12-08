@@ -10,7 +10,7 @@ function Accounts() {
       category: "finance",
       principal_amount: "",
       roi: "",
-      tenure_months: "",
+      tenure_months: "10",
       start_date: "",
     }),
     [n, o] = useState(!1),
@@ -26,7 +26,7 @@ function Accounts() {
           category: e.category,
           principal_amount: Number(e.principal_amount),
           roi: m ? 0 : Number(e.roi),
-          tenure_months: m ? 20 : h ? null : Number(e.tenure_months),
+          tenure_months: h ? null : Number(e.tenure_months),
           start_date: e.start_date,
         },
         r = await apiPost("/accounts/create", n);
@@ -36,7 +36,7 @@ function Accounts() {
           category: "finance",
           principal_amount: "",
           roi: "",
-          tenure_months: "",
+          tenure_months: "10",
           start_date: "",
         }));
     } catch (e) {
@@ -77,12 +77,23 @@ function Accounts() {
             </label>
             <select
               value={e.category}
-              onChange={(e) =>
-                t((t) => ({
-                  ...t,
-                  category: e.target.value,
-                }))
-              }
+              onChange={(ev) => {
+                const nextCat = ev.target.value;
+                t((prev) => ({
+                  ...prev,
+                  category: nextCat,
+                  tenure_months:
+                    "chitfund" === nextCat
+                      ? prev.tenure_months && "10" !== prev.tenure_months
+                        ? prev.tenure_months
+                        : "20"
+                      : "finance" === nextCat
+                        ? prev.tenure_months && "20" !== prev.tenure_months
+                          ? prev.tenure_months
+                          : "10"
+                        : "",
+                }));
+              }}
               className="w-full border border-gray-300 rounded px-3 py-2"
             >
               <option value="finance">{"finance"}</option>
@@ -126,14 +137,16 @@ function Accounts() {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">
-              {"Tenure (months)"}
+              {"No. of Installments / Dues (Months)"}
             </label>
             <input
               type="number"
+              min="1"
+              max="240"
               required={!h}
-              disabled={m || h}
-              value={m ? "20" : h ? "" : e.tenure_months}
-              placeholder={h ? "Not required for loan" : ""}
+              disabled={h}
+              value={h ? "" : e.tenure_months}
+              placeholder={h ? "Not required for loan" : m ? "e.g. 20" : "e.g. 10"}
               onChange={(e) =>
                 t((t) => ({
                   ...t,
@@ -144,7 +157,7 @@ function Accounts() {
             />
             {m && (
               <p className="text-xs text-gray-500 mt-1">
-                {"Chit fund tenure is fixed to 20 months."}
+                {"Default is 20 installments for chit fund (editable)."}
               </p>
             )}
             {h && (

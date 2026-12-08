@@ -108,6 +108,7 @@ class ClientCreateRequest(BaseModel):
     partner_id: Optional[int] = None
     principal_amount: float | None = None
     roi: Optional[float] = None
+    tenure_months: Optional[int] = Field(default=None, ge=1, le=240)
     start_date: date | None = None
 
     @model_validator(mode="after")
@@ -193,6 +194,8 @@ class ViewClientItemResponse(BaseModel):
     principal_amount: Decimal = 0
     balance: Decimal = 0
     roi: Decimal = 0
+    tenure_months: Optional[int] = None
+    due_amount: Optional[Decimal] = None
     start_date: Optional[date] = None
     interval: str = "Monthly"
     due: str
@@ -215,6 +218,10 @@ class EditClientRequest(BaseModel):
     acc_id: Optional[int] = None
     name: str
     phone: Optional[str] = None
+    principal_amount: Optional[Decimal] = None
+    due_amount: Optional[Decimal] = None
+    tenure_months: Optional[int] = Field(default=None, ge=1, le=240)
+    roi: Optional[Decimal] = None
 
 
 class EditClientResponse(BaseModel):

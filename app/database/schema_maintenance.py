@@ -34,7 +34,15 @@ CLIENT_COLUMNS = {
     "kyc_remarks": "VARCHAR(500)",
     "kyc_rejection_reason": "VARCHAR(500)",
 }
+CUSTOM_ACCOUNT_COLUMNS = {
+    "tenure_months": "INTEGER",
+    "custom_due_amount": "NUMERIC(12, 2)",
+}
+PENDING_ACCOUNT_COLUMNS = {
+    "tenure_months": "INTEGER",
+}
 APPLICATION_REQUEST_COLUMNS = {
+    "tenure_months": "INTEGER",
     "rejection_reason": "VARCHAR(500)",
     "reviewed_by_user_id": "INTEGER",
     "reviewed_at": "DATETIME",
@@ -74,11 +82,16 @@ def ensure_schema():
             connection.execute(text("SELECT pg_advisory_xact_lock(7041636)"))
         Base.metadata.create_all(connection)
         inspector = inspect(connection)
+        tables_present = set(inspector.get_table_names())
         for table, columns in (
             ("client", CLIENT_COLUMNS),
+            ("custom_account", CUSTOM_ACCOUNT_COLUMNS),
+            ("pending_client_account", PENDING_ACCOUNT_COLUMNS),
             ("application_request", APPLICATION_REQUEST_COLUMNS),
             ("notification", NOTIFICATION_COLUMNS),
         ):
+            if table not in tables_present:
+                continue
             present = {column["name"] for column in inspector.get_columns(table)}
             for name, definition in columns.items():
                 if name not in present:

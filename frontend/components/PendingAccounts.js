@@ -13,7 +13,7 @@ export default function PendingAccounts({refreshKey, partners, role}) {
     event.preventDefault(); setBusy(true); setStatus("");
     try {
       const {client_id, ...fields} = edit;
-      const terms = Object.fromEntries(Object.entries(fields).map(([key,value]) => [key, value === "" ? null : value]));
+      const terms = Object.fromEntries(Object.entries(fields).map(([key,value]) => [key, value === "" ? null : key === "tenure_months" ? Number(value) : value]));
       const result = await apiPost("/clients/"+client_id+"/pending-account", terms);
       const saved = result.account_code ? "Account "+result.account_code+" opened." : "Account details saved.";
       setStatus([saved, result.login_username && "Login "+result.login_username,
@@ -34,6 +34,7 @@ export default function PendingAccounts({refreshKey, partners, role}) {
       <label>Category<select value={edit.category ?? ""} onChange={change("category")}><option value="">Select category</option>{["finance","loan","chitfund"].map(c=><option key={c}>{c}</option>)}</select></label>
       <label>Principal amount<input type="number" step="any" value={edit.principal_amount ?? ""} onChange={change("principal_amount")}/></label>
       <label>ROI<input type="number" step="any" value={edit.roi ?? ""} onChange={change("roi")}/></label>
+      {edit.category !== "loan" && <label>No. of Installments / Dues<input type="number" min="1" max="240" placeholder="e.g. 20" value={edit.tenure_months ?? ""} onChange={change("tenure_months")}/></label>}
       <label>Start date<input type="date" value={edit.start_date ?? ""} onChange={change("start_date")}/></label>
       <button className="action-primary" disabled={busy}>{busy ? "Saving…" : "Save account details"}</button>
     </form>}

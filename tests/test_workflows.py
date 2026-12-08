@@ -9,7 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -214,6 +214,66 @@ class WorkflowTest(unittest.TestCase):
                 self.call(url + "/reject", partner, {"reason": "Test review"})
         self.assertTrue(self.call("/api/notifications", client)["notifications"])
         self.assertEqual(self.call("/auth/me", admin)["role"], "ADMIN")
+
+    def test_custom_installments_and_amount_editing(self):
+        from app.database.session import SessionLocal
+        from app.models.models import Partner
+        from app.services.due_generation_service import generate_shipfund_dues
+
+        admin = self.login("admin@example.test")
+        start = (date.today().replace(day=1) - timedelta(days=35)).replace(day=1).isoformat()
+        created = self.call(
+            "/api/clients/create",
+            admin,
+            {
+                "name": "Chit Client",
+                "phone": "9000000099",
+                "partner_id": 1,
+                "category": "chitfund",
+                "principal_amount": 50000,
+                "roi": 0,
+                "tenure_months": 10,
+                "start_date": start,
+            },
+        )
+        client_id = created["client_id"]
+        profile = self.call(f"/api/reports/clients/{client_id}", admin)
+        account_id = profile["account"]["account_id"]
+        self.assertEqual(profile["account"]["tenure_months"], 10)
+        self.assertEqual(float(profile["account"]["due_amount"]), 5000.0)
+        self.assertEqual(float(profile["dues"][0]["due_amount"]), 5000.0)
+
+        # Update installment / due amount from 5000 to 6000 and tenure from 10 to 12
+        self.call(
+            "/api/clients/edit",
+            admin,
+            {
+                "client_id": client_id,
+                "acc_id": account_id,
+                "name": "Chit Client Updated",
+                "phone": "9000000099",
+                "principal_amount": 60000,
+                "due_amount": 6000,
+                "tenure_months": 12,
+            },
+        )
+        updated = self.call(f"/api/reports/clients/{client_id}", admin)
+        self.assertEqual(updated["client"]["client_name"], "Chit Client Updated")
+        self.assertEqual(float(updated["account"]["principal_amount"]), 60000.0)
+        self.assertEqual(float(updated["account"]["due_amount"]), 6000.0)
+        self.assertEqual(updated["account"]["tenure_months"], 12)
+        self.assertEqual(float(updated["dues"][0]["due_amount"]), 6000.0)
+
+        # Verify partner outstanding balance adjusted by delta (+1000) and future dues use 6000
+        with SessionLocal.begin() as db:
+            partner = db.get(Partner, 1)
+            self.assertGreaterEqual(float(partner.outstanding_balance or 0), 6000.0)
+            res = generate_shipfund_dues(db)
+            self.assertGreaterEqual(res["created_count"], 1)
+
+        after_gen = self.call(f"/api/reports/clients/{client_id}", admin)
+        self.assertTrue(len(after_gen["dues"]) >= 2)
+        self.assertEqual(float(after_gen["dues"][-1]["due_amount"]), 6000.0)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,10 @@ from app.models.models import User
 from app.core.security import hash_password
 from app.integrations.sms.provider import send_client_credentials_sms
 from app.utils.file_storage import save_data_url
+from app.services.account_service import (
+    resolve_account_due_amount,
+    resolve_tenure_months,
+)
 from app.services.cibil_service import calculate_cibil_score
 
 
@@ -153,6 +157,8 @@ def get_all_view_clients(
                 principal_amount=acc.principal_amount or 0,
                 balance=acc.balance or 0,
                 roi=acc.roi or 0,
+                tenure_months=resolve_tenure_months(acc.category, acc.tenure_months),
+                due_amount=resolve_account_due_amount(db, acc),
                 start_date=acc.start_date,
                 interval="Monthly",
                 due="Yes" if (acc.balance or 0) > 0 else "No",
@@ -465,7 +471,8 @@ def create_first_login(db: Session, client: Client):
 
 def edit_client_details(db: Session, payload: EditClientRequest) -> EditClientResponse:
     """
-    Edit client basic details (name, phone).
+    Edit client basic details (name, phone) and optional account terms
+    (principal_amount, due_amount, tenure_months, roi).
     """
     client = (
         db.query(Client)
@@ -475,8 +482,125 @@ def edit_client_details(db: Session, payload: EditClientRequest) -> EditClientRe
     )
     if not client:
         raise HTTPException(status_code=404, detail="Invalid client/account")
-    client.name = payload.name
-    client.phone = payload.phone or None
+
+    cleaned_name = (payload.name or "").strip()
+    if not cleaned_name:
+        raise HTTPException(status_code=400, detail="Client name is required")
+    client.name = cleaned_name
+
+    new_phone = (payload.phone or "").strip() or None
+    if new_phone != client.phone:
+        if new_phone:
+            duplicate_client = (
+                db.query(Client.id)
+                .filter(Client.phone == new_phone, Client.id != client.id)
+                .first()
+            )
+            if duplicate_client:
+                raise HTTPException(
+                    status_code=409, detail="That phone number is already in use"
+                )
+            duplicate_user = (
+                db.query(User.id)
+                .filter(User.mobile == new_phone, User.client_id != client.id)
+                .first()
+            )
+            if duplicate_user:
+                raise HTTPException(
+                    status_code=409, detail="That login phone number is already in use"
+                )
+        existing_user = (
+            db.query(User)
+            .filter(User.client_id == client.id, User.role == CLIENT_ROLE)
+            .first()
+        )
+        if existing_user and new_phone:
+            existing_user.mobile = new_phone
+        client.phone = new_phone
+
+    account_fields_present = any(
+        getattr(payload, field) is not None
+        for field in ("principal_amount", "due_amount", "tenure_months", "roi")
+    )
+    if account_fields_present:
+        account_q = db.query(CustomAccount).filter(CustomAccount.client_id == client.id)
+        if payload.acc_id is not None:
+            account_q = account_q.filter(CustomAccount.id == payload.acc_id)
+        account = account_q.with_for_update().first()
+        if not account:
+            raise HTTPException(status_code=404, detail="Invalid client/account")
+
+        if payload.principal_amount is not None:
+            new_principal = Decimal(payload.principal_amount)
+            if new_principal <= 0:
+                raise HTTPException(
+                    status_code=400, detail="Principal amount must be greater than zero"
+                )
+            old_principal = Decimal(account.principal_amount or 0)
+            principal_delta = new_principal - old_principal
+            account.principal_amount = new_principal
+            if (account.category or "").lower() == "chitfund":
+                if not account.borrowed:
+                    adjusted = Decimal(account.balance or 0) + (
+                        principal_delta * Decimal("0.96")
+                    )
+                    account.balance = max(Decimal("0"), adjusted)
+            else:
+                adjusted = Decimal(account.balance or 0) + principal_delta
+                account.balance = max(Decimal("0"), adjusted)
+
+        if payload.roi is not None:
+            new_roi = Decimal(payload.roi)
+            if new_roi < 0:
+                raise HTTPException(status_code=400, detail="ROI cannot be negative")
+            account.roi = new_roi
+
+        if payload.tenure_months is not None:
+            account.tenure_months = int(payload.tenure_months)
+
+        if payload.due_amount is not None:
+            new_due_amount = Decimal(payload.due_amount)
+            if new_due_amount <= 0:
+                raise HTTPException(
+                    status_code=400, detail="Due amount must be greater than zero"
+                )
+            account.custom_due_amount = new_due_amount
+            unpaid_dues = (
+                db.query(DuePayment)
+                .filter(
+                    DuePayment.account_id == account.id,
+                    func.lower(DuePayment.status).in_(["pending", "overdue", "unpaid"]),
+                )
+                .all()
+            )
+            outstanding_delta = Decimal("0")
+            for due in unpaid_dues:
+                old_due_amount = Decimal(due.due_amount or 0)
+                due.due_amount = new_due_amount
+                outstanding_delta += new_due_amount - old_due_amount
+            if client.partner_id and outstanding_delta != 0:
+                partner = (
+                    db.query(Partner)
+                    .filter(Partner.id == client.partner_id)
+                    .first()
+                )
+                if partner:
+                    partner.outstanding_balance = (
+                        Decimal(partner.outstanding_balance or 0) + outstanding_delta
+                    )
+
+        _write_action_audit(
+            db,
+            None,
+            "edit_account_terms",
+            account.id,
+            (
+                f"principal={account.principal_amount}, "
+                f"due={account.custom_due_amount}, "
+                f"tenure={account.tenure_months}"
+            ),
+        )
+
     username, password = create_first_login(db, client)
     db.commit()
     db.refresh(client)

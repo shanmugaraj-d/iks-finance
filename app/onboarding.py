@@ -43,6 +43,7 @@ class PendingAccount(Base):
     category = Column(String(20))
     principal_amount = Column(Float)
     roi = Column(Float)
+    tenure_months = Column(Integer, nullable=True)
     start_date = Column(Date)
 
 
@@ -54,6 +55,7 @@ class AccountTerms(BaseModel):
     category: str | None = None
     principal_amount: float | None = None
     roi: float | None = None
+    tenure_months: int | None = Field(default=None, ge=1, le=240)
     start_date: date | None = None
 
 
@@ -174,7 +176,7 @@ def save_terms(db, client, terms):
     if not pending:
         pending = PendingAccount(client_id=client.id)
         db.add(pending)
-    for key in ("category", "principal_amount", "roi", "start_date"):
+    for key in ("category", "principal_amount", "roi", "tenure_months", "start_date"):
         if key in terms.model_fields_set:
             setattr(pending, key, getattr(terms, key))
     if (
@@ -186,10 +188,11 @@ def save_terms(db, client, terms):
     ):
         db.commit()
         return None
-    category, principal, roi, start = (
+    category, principal, roi, tenure_months, start = (
         pending.category,
         pending.principal_amount,
         pending.roi,
+        pending.tenure_months,
         pending.start_date,
     )
     db.flush()
@@ -203,6 +206,7 @@ def save_terms(db, client, terms):
         0 if category == "chitfund" and roi is None else roi,
         start,
         client.partner_id,
+        tenure_months=tenure_months,
     )
 
 
@@ -248,6 +252,7 @@ def pending_accounts(db: Session = Depends(get_db), current_user=staff):
             category=p.category,
             principal_amount=p.principal_amount,
             roi=p.roi,
+            tenure_months=p.tenure_months,
             start_date=p.start_date,
         )
         for c, p in db.execute(query.order_by(Client.id.desc()))

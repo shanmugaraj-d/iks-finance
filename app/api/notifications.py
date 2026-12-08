@@ -2,7 +2,7 @@ from decimal import Decimal
 from datetime import date, datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.constants.roles import ADMIN, CLIENT, PARTNER
@@ -18,6 +18,7 @@ router = APIRouter(tags=["Notifications"])
 class ApplicationRequestCreate(BaseModel):
     request_type: str
     amount: Optional[Decimal] = None
+    tenure_months: Optional[int] = Field(default=None, ge=1, le=240)
     notes: Optional[str] = None
 
 
@@ -39,6 +40,7 @@ def _request_to_dict(item: ApplicationRequest, db: Session):
         "partner_name": partner.name if partner else None,
         "request_type": item.request_type,
         "amount": item.amount,
+        "tenure_months": item.tenure_months,
         "notes": item.notes,
         "status": item.status,
         "rejection_reason": item.rejection_reason,
@@ -178,6 +180,7 @@ def create_application_request(
         partner_id=client.partner_id,
         request_type=request_type,
         amount=payload.amount,
+        tenure_months=payload.tenure_months,
         notes=(payload.notes or "").strip() or None,
     )
     db.add(application_request)
@@ -305,6 +308,7 @@ def approve_application_request(
         roi=float(roi),
         start_date=date.today(),
         partner_id=item.partner_id,
+        tenure_months=item.tenure_months,
         commit=False,
     )
     item.status = "approved"

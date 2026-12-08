@@ -341,12 +341,25 @@ function ClientDashboard() {
                   value={H.account_code}
                   subValue={H.category}
                 />
-                <ComponentX label="Principal" value={d(H.principal_amount)} />
+                <ComponentX
+                  label="Principal"
+                  value={d(H.principal_amount)}
+                  subValue={
+                    H.due_amount ? "Due: ".concat(d(H.due_amount)) : undefined
+                  }
+                />
                 <ComponentX label="Balance" value={d(H.balance)} />
                 <ComponentX
                   label="Progress"
                   value={"".concat(H.payment_percent || 0, "%")}
-                  subValue={H.status}
+                  subValue={
+                    H.tenure_months
+                      ? ""
+                          .concat(w.paid_count || 0, " / ")
+                          .concat(H.tenure_months, " dues · ")
+                          .concat(H.status)
+                      : H.status
+                  }
                 />
                 <div className="ik-client-grid-span">
                   <CreditScore
@@ -454,6 +467,9 @@ function ClientDashboard() {
                     {" paid \xb7 "}
                     {Q.length}
                     {" pending"}
+                    {H && H.tenure_months
+                      ? " \xb7 ".concat(H.tenure_months, " installments")
+                      : ""}
                   </p>
                 </div>
                 <span className="text-sm font-medium">

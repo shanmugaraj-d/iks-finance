@@ -17,6 +17,7 @@ from app.models.models import Client
 from app.models.models import DuePayment
 from app.models.models import Partner
 from app.models.models import Transaction
+from app.services.account_service import resolve_account_due_amount, resolve_tenure_months
 from app.schemas.due import (
     CustomTransactionRequest,
     CustomTransactionResponse,
@@ -543,18 +544,6 @@ def get_client_profile(
         if account_id
         else None
     ) or accounts_orm[0]
-    account = AccountSummary(
-        account_id=selected_acc_orm.id,
-        account_code=selected_acc_orm.code,
-        category=selected_acc_orm.category or "",
-        principal_amount=selected_acc_orm.principal_amount or Decimal("0"),
-        balance=selected_acc_orm.balance or Decimal("0"),
-        roi=selected_acc_orm.roi or Decimal("0"),
-        status=selected_acc_orm.status or "",
-        start_date=selected_acc_orm.start_date,
-        paid_amount=Decimal("0"),
-        payment_percent=0,
-    )
     dues_orm = (
         db.query(DuePayment)
         .filter(DuePayment.account_id == selected_acc_orm.id)
@@ -564,10 +553,12 @@ def get_client_profile(
     dues = []
     paid_count = 0
     unpaid_count = 0
+    total_paid_amount = Decimal("0")
     for d in dues_orm:
         status = (d.status or "").strip().lower()
         if status == "paid":
             paid_count += 1
+            total_paid_amount += Decimal(d.paid_amount or d.due_amount or 0)
         else:
             unpaid_count += 1
         dues.append(
@@ -583,6 +574,31 @@ def get_client_profile(
                 paid_amount=d.paid_amount or Decimal("0"),
             )
         )
+    effective_tenure = resolve_tenure_months(
+        selected_acc_orm.category, selected_acc_orm.tenure_months
+    )
+    current_due_amount = resolve_account_due_amount(db, selected_acc_orm)
+    progress_denom = effective_tenure or len(dues_orm)
+    payment_percent = (
+        min(100, int(round((paid_count / progress_denom) * 100)))
+        if progress_denom > 0
+        else 0
+    )
+    account = AccountSummary(
+        account_id=selected_acc_orm.id,
+        account_code=selected_acc_orm.code,
+        category=selected_acc_orm.category or "",
+        principal_amount=selected_acc_orm.principal_amount or Decimal("0"),
+        balance=selected_acc_orm.balance or Decimal("0"),
+        roi=selected_acc_orm.roi or Decimal("0"),
+        tenure_months=effective_tenure,
+        due_amount=current_due_amount,
+        total_dues_count=len(dues_orm),
+        status=selected_acc_orm.status or "",
+        start_date=selected_acc_orm.start_date,
+        paid_amount=total_paid_amount,
+        payment_percent=payment_percent,
+    )
     borrow_history = []
     if (selected_acc_orm.category or "").lower() == "chitfund":
         borrow_orm = (
@@ -756,6 +772,9 @@ def pay_due(db: Session, data: PayDueRequest) -> PayDueResponse:
             else:
                 account.balance = new_balance
         if (account.category or "").lower() == "chitfund":
+            effective_tenure = (
+                resolve_tenure_months(account.category, account.tenure_months) or 20
+            )
             count_paid_dues = (
                 db.query(DuePayment)
                 .filter(
@@ -764,7 +783,7 @@ def pay_due(db: Session, data: PayDueRequest) -> PayDueResponse:
                 )
                 .count()
             )
-            if count_paid_dues == 20:
+            if count_paid_dues >= effective_tenure:
                 account.status = "paid"
         db.commit()
         return PayDueResponse(
@@ -860,6 +879,9 @@ def custom_transaction(
         if fully_paid_due_ids:
             txn.due_id = fully_paid_due_ids[0]
         if (acc.category or "").lower() == "chitfund":
+            effective_tenure = (
+                resolve_tenure_months(acc.category, acc.tenure_months) or 20
+            )
             count_paid_dues = (
                 db.query(DuePayment)
                 .filter(
@@ -868,7 +890,7 @@ def custom_transaction(
                 )
                 .count()
             )
-            if count_paid_dues >= 20:
+            if count_paid_dues >= effective_tenure:
                 acc.status = "paid"
         db.commit()
         return CustomTransactionResponse(

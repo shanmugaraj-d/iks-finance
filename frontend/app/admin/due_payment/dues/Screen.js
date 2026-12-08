@@ -561,10 +561,16 @@ function ComponentB(e) {
           {null == n
             ? void 0
             : n
-                .filter((e) => "unpaid" === e.status || "pending" === e.status)
+                .filter((e) =>
+                  ["unpaid", "pending", "overdue"].includes(
+                    (e.status || "").toLowerCase(),
+                  ),
+                )
                 .map((e) => (
                   <option value={e.due_date} key={e.due_date}>
                     {new Date(e.due_date).toLocaleDateString("en-IN")}
+                    {" — ₹"}
+                    {Number(e.due_amount || 0).toLocaleString("en-IN")}
                   </option>
                 ))}
         </select>
@@ -973,35 +979,71 @@ function Component_(e) {
   );
 }
 function S(e) {
-  let { client: t, account: s, vehicle: n, guarantor: i, insurance: d } = e,
+  let { client: t, account: s, vehicle: n, guarantor: i, insurance: d, onReload: reloadFn } = e,
     [c, o] = useState(!1),
     [x, m] = useState(!1),
     [u, h] = useState(""),
-    [g, p] = useState({
-      name: t.name || "",
-      phone: t.phone || "",
+    isChit = "chitfund" === ((null == s ? void 0 : s.category) || "").toLowerCase(),
+    isLoan = "loan" === ((null == s ? void 0 : s.category) || "").toLowerCase(),
+    buildInitial = () => ({
+      name: (null == t ? void 0 : t.name) || "",
+      phone: (null == t ? void 0 : t.phone) || "",
+      principal_amount:
+        null != (null == s ? void 0 : s.amount) ? String(s.amount) : "",
+      due_amount:
+        null != (null == s ? void 0 : s.due_amount) ? String(s.due_amount) : "",
+      tenure_months:
+        null != (null == s ? void 0 : s.tenure_months)
+          ? String(s.tenure_months)
+          : isChit
+            ? "20"
+            : isLoan
+              ? ""
+              : "10",
+      roi: null != (null == s ? void 0 : s.roi) ? String(s.roi) : "",
     }),
+    [g, p] = useState(buildInitial),
     b = (e) =>
       p((t) => ({
         ...t,
         [e.target.name]: e.target.value,
       })),
+    openModal = () => {
+      p(buildInitial());
+      h("");
+      o(!0);
+    },
     j = async () => {
       (m(!0), h(""));
       try {
-        const result = await apiPost("/clients/edit", {
+        const body = {
           client_id: t.id,
-          acc_id: s.id,
-          ...g,
-        });
-        if (result.temporary_password) {
-          h("Client details saved. Login " + result.login_username + " · Temporary password " + result.temporary_password);
+          acc_id: null == s ? void 0 : s.id,
+          name: g.name,
+          phone: g.phone,
+          principal_amount:
+            "" !== g.principal_amount ? Number(g.principal_amount) : null,
+          due_amount: "" !== g.due_amount ? Number(g.due_amount) : null,
+          tenure_months:
+            !isLoan && "" !== g.tenure_months
+              ? Number(g.tenure_months)
+              : null,
+          roi: !isChit && "" !== g.roi ? Number(g.roi) : null,
+        };
+        const result = await apiPost("/clients/edit", body);
+        if (null == reloadFn || reloadFn(), result.temporary_password) {
+          h(
+            "Client & account saved. Login " +
+              result.login_username +
+              " · Temporary password " +
+              result.temporary_password,
+          );
         } else {
-          h("Client details updated successfully");
+          h("Client & account updated successfully");
           o(false);
         }
-      } catch (e) {
-        h("❌ Failed to update client");
+      } catch (err) {
+        h("❌ " + (err.message || "Failed to update client"));
       } finally {
         m(!1);
       }
@@ -1009,7 +1051,7 @@ function S(e) {
   return (
     <Fragment>
       <button
-        onClick={() => o(!0)}
+        onClick={openModal}
         className="inline-flex items-center gap-2 h-9 px-4 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded"
       >
         <UserPen size={16} />
@@ -1020,7 +1062,7 @@ function S(e) {
           <div className="ik-modal-card bg-white p-6 rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-semibold text-gray-800">
-                {"Edit Client"}
+                {"Edit Client & Account"}
               </h3>
               <button
                 onClick={() => o(!1)}
@@ -1029,28 +1071,114 @@ function S(e) {
                 {"✕"}
               </button>
             </div>
-            <section className="bg-gray-50 rounded-xl p-4 mb-5">
+            <section className="bg-gray-50 rounded-xl p-4 mb-4">
               <h4 className="text-sm font-semibold text-gray-700 mb-3">
                 {"Client Details"}
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input
-                  name="name"
-                  value={g.name}
-                  onChange={b}
-                  placeholder="Client Name"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-                <input
-                  name="phone"
-                  value={g.phone}
-                  onChange={b}
-                  placeholder="Phone"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    {"Client Name"}
+                  </label>
+                  <input
+                    name="name"
+                    value={g.name}
+                    onChange={b}
+                    placeholder="Client Name"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    {"Phone Number"}
+                  </label>
+                  <input
+                    name="phone"
+                    value={g.phone}
+                    onChange={b}
+                    placeholder="Phone"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
               </div>
             </section>
-            {u && <p className="text-sm text-gray-600 mb-3">{u}</p>}
+            {s && (
+              <section className="bg-gray-50 rounded-xl p-4 mb-5">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                  {"Account & Amount Details"}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      {isChit ? "Total Chit Amount (₹)" : "Principal Amount (₹)"}
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      name="principal_amount"
+                      value={g.principal_amount}
+                      onChange={b}
+                      placeholder="e.g. 100000"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      {"Installment / Due Amount (₹)"}
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      name="due_amount"
+                      value={g.due_amount}
+                      onChange={b}
+                      placeholder="e.g. 6000"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                    <p className="text-[11px] text-gray-500 mt-1">
+                      {"Updates unpaid dues and future monthly dues."}
+                    </p>
+                  </div>
+                  {!isLoan && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">
+                        {"Total Installments / Dues"}
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="240"
+                        name="tenure_months"
+                        value={g.tenure_months}
+                        onChange={b}
+                        placeholder="e.g. 20"
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                  )}
+                  {!isChit && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">
+                        {"ROI (%)"}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        name="roi"
+                        value={g.roi}
+                        onChange={b}
+                        placeholder="e.g. 2"
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+            {u && <p className="text-sm text-gray-700 mb-3">{u}</p>}
             <div className="flex justify-end gap-3 pt-4 border-t">
               <button
                 onClick={() => o(!1)}
@@ -1373,6 +1501,7 @@ function R(e) {
       insurance: c,
       account: o,
       dues: x,
+      onReload: reloadFn,
     } = e,
     [m] = useState(() => localStorage.getItem("role") || "");
   if (!r) return null;
@@ -1440,6 +1569,7 @@ function R(e) {
                 vehicle={i}
                 guarantor={d}
                 insurance={c}
+                onReload={reloadFn}
               />
               <Component_
                 clientId={r.id}
@@ -1501,6 +1631,31 @@ function R(e) {
               />
             </Fragment>
           )}
+          {null != (null == o ? void 0 : o.due_amount) && (
+            <E
+              label="Due / Installment Amount"
+              value={"₹ ".concat(Number(o.due_amount || 0).toLocaleString("en-IN"))}
+            />
+          )}
+          <E
+            label="Installments / Dues"
+            value={
+              (null == o ? void 0 : o.tenure_months)
+                ? ""
+                    .concat(
+                      (x || []).filter(
+                        (d) => "paid" === (d.status || "").toLowerCase(),
+                      ).length,
+                      " / ",
+                    )
+                    .concat(o.tenure_months, " Dues")
+                : ""
+                    .concat(
+                      (x || []).length,
+                      " Generated",
+                    )
+            }
+          />
           <E label="Status" value={null == o ? void 0 : o.status} />
         </L>
       </div>
@@ -1599,6 +1754,9 @@ function B() {
       amount: b.principal_amount,
       roi: b.roi,
       balance: b.balance,
+      due_amount: b.due_amount,
+      tenure_months: b.tenure_months,
+      total_dues_count: b.total_dues_count,
       paid_amount: b.paid_amount,
       notes: b.notes || "",
     },
@@ -1628,6 +1786,7 @@ function B() {
             doc_status={i.doc_status}
             file_urls={i.file_urls}
             dues={i.dues}
+            onReload={() => g((e) => e + 1)}
           />
         </section>
         <section ref={p.account} className="space-y-4">

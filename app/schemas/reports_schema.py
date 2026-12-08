@@ -134,6 +134,9 @@ class AccountSummary(BaseModel):
     principal_amount: Decimal
     balance: Decimal
     roi: Decimal
+    tenure_months: Optional[int] = None
+    due_amount: Decimal = Decimal("0")
+    total_dues_count: int = 0
     status: str
     start_date: Optional[date]
     paid_amount: Decimal
