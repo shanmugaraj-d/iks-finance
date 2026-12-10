@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}
   .pending-fields{grid-template-columns:1fr!important}
   .min-w-0:has(table){overflow-x:auto;-webkit-overflow-scrolling:touch}
   .workspace-layout.flex{flex-direction:column}
-  .workspace-layout .ik-sticky-header{position:static!important}
+  .workspace-layout .ik-sticky-header{position:relative!important;z-index:45!important}
   .ik-admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:40;background:#123e36;color:#fff;padding:10px 14px;border-bottom:1px solid #1a493e}
   .ik-admin-menu-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:8px;background:#1c5347;color:#fff;font-size:14px;font-weight:600}
   .ik-admin-backdrop{position:fixed;inset:0;z-index:55;background:rgba(10,25,21,.55);backdrop-filter:blur(2px)}
@@ -61,7 +61,7 @@ button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}
   .ik-header-brand{font-size:16px!important;white-space:nowrap}
   .ik-header-title{font-size:14px!important;font-weight:600;color:#153b37!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ik-icon-btn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
-  .ik-popover{position:fixed!important;top:62px!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;max-height:76dvh!important}
+  .ik-popover{position:fixed!important;top:62px!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;max-height:76dvh!important;z-index:70!important}
   .ik-desktop-only{display:none!important}
   .ik-mobile-only{display:block!important}
   .ik-toolbar{flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:14px!important}
@@ -86,6 +86,7 @@ button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}
   .ik-balance-legend{flex-wrap:wrap!important;gap:8px 16px!important}
 }
 @media(min-width:768px){
+  .ik-sticky-header{position:sticky;top:0;z-index:45}
   .ik-admin-topbar,.ik-admin-backdrop,.ik-drawer-close,.ik-mobile-only{display:none!important}
   .ik-desktop-only{display:block!important}
 }

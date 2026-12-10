@@ -135,7 +135,7 @@ function WorkspaceHeader({ title = "Dashboard" }) {
   const isAdminArea = pathname.startsWith("/admin");
 
   return (
-    <div className="ik-sticky-header sticky top-0 z-30">
+    <div className="ik-sticky-header sticky top-0 z-40">
       <header className="ik-header-inner h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-2 px-6">
         <div className="flex items-center gap-3 min-w-0">
           <h1

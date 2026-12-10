@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "IKS Finance",
+    "slug": "iks-finance",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "iksfinance",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#114b43"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.iksfinance.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID or Touch ID to unlock your IKS Finance account and protect financial records.",
+        "NSCameraUsageDescription": "Capture clear photos of KYC identity documents and applicant profile photos.",
+        "NSPhotoLibraryUsageDescription": "Select KYC documents or applicant photos to upload securely.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false
+        }
+      }
+    },
+    "android": {
+      "package": "com.iksfinance.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#114b43"
+      },
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "CAMERA",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Allow IKS Finance to use Face ID to secure your financial session."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow IKS Finance to authenticate you using biometrics."
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "https://iks-finance.onrender.com",
+      "eas": {
+        "projectId": "e5539658-3fe1-4765-8da1-14ed9e1379ac"
+      }
+    }
+  }
+}
